@@ -30,7 +30,7 @@ extension Ollama.Encode.Fields {
     }
 
     mutating func set(_ key: String, number value: Double?) {
-        set(key, value.map { .number(.init($0)) })
+        set(key, value.flatMap { IETF.RFC.`8259`.Number($0) }.map { .number($0) })
     }
 
     mutating func set(_ key: String, count value: Cardinal?) {

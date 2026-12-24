@@ -16,7 +16,7 @@ func value(_ text: String) throws -> IETF.RFC.`8259`.Value {
 
 func canonical(_ value: IETF.RFC.`8259`.Value) -> IETF.RFC.`8259`.Value {
     switch value {
-    case .number(let number): .number(.init(number.double))
+    case .number(let number): IETF.RFC.`8259`.Value(floatLiteral: number.double)
 
     case .array(let array): .array(.init(array.map(canonical)))
 

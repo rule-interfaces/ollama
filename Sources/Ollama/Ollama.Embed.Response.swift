@@ -39,7 +39,7 @@ extension Ollama.Embed.Response: Ollama.Document {
         var fields = Ollama.Encode.Fields()
         fields.set("model", string: model)
         let rows = embeddings.map { row in
-            IETF.RFC.`8259`.Value.array(.init(row.map { IETF.RFC.`8259`.Value.number(.init($0)) }))
+            IETF.RFC.`8259`.Value.array(.init(row.map { IETF.RFC.`8259`.Value(floatLiteral: $0) }))
         }
         fields.set("embeddings", .array(.init(rows)))
         usage.write(into: &fields)
