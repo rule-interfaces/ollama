@@ -2,6 +2,7 @@ import Byte
 import Cardinal
 import IETF_RFC_3339
 import IETF_RFC_8259
+import NIST_FIPS_180
 
 extension Ollama.Encode {
     struct Fields {
@@ -41,6 +42,10 @@ extension Ollama.Encode.Fields {
         guard let value else { return }
         let (seconds, attoseconds) = value.components
         set(key, integer: Int(seconds) * 1_000_000_000 + Int(attoseconds / 1_000_000_000))
+    }
+
+    mutating func set(_ key: String, digest value: NIST.FIPS.`180`.Digest?, after prefix: String = "") {
+        set(key, string: value.map { prefix + $0.hex })
     }
 
     mutating func set(_ key: String, date value: IETF.RFC.`3339`.DateTime?) {

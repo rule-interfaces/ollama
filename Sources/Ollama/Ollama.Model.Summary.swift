@@ -2,6 +2,7 @@ public import Cardinal
 public import IETF_RFC_3339
 public import IETF_RFC_3986
 public import IETF_RFC_8259
+public import NIST_FIPS_180
 
 extension Ollama.Model {
     public struct Summary: Sendable, Hashable {
@@ -17,7 +18,7 @@ extension Ollama.Model {
 
         public var size: Cardinal?
 
-        public var digest: String?
+        public var digest: NIST.FIPS.`180`.Digest?
 
         public var details: Details?
 
@@ -28,7 +29,7 @@ extension Ollama.Model {
             origin: IETF.RFC.`3986`.URI? = nil,
             modified: IETF.RFC.`3339`.DateTime? = nil,
             size: Cardinal? = nil,
-            digest: String? = nil,
+            digest: NIST.FIPS.`180`.Digest? = nil,
             details: Details? = nil
         ) {
             self.name = name
@@ -52,7 +53,7 @@ extension Ollama.Model.Summary: Ollama.Document {
         self.origin = try fields.address("remote_host")
         self.modified = try fields.date("modified_at")
         self.size = try fields.cardinal("size")
-        self.digest = try fields.string("digest")
+        self.digest = try fields.digest("digest")
         self.details = try fields.document("details", of: Ollama.Model.Details.self)
     }
 
@@ -64,7 +65,7 @@ extension Ollama.Model.Summary: Ollama.Document {
         fields.set("remote_host", string: origin?.value)
         fields.set("modified_at", date: modified)
         fields.set("size", count: size)
-        fields.set("digest", string: digest)
+        fields.set("digest", digest: digest)
         fields.set("details", details?.json)
         return fields.value
     }

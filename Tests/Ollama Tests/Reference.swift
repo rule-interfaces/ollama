@@ -93,7 +93,7 @@ extension Reference {
 
     static let pullStreamed = [
         #"{"status":"pulling manifest"}"#,
-        #"{"status":"pulling digestname","digest":"digestname","total":2142590208,"completed":241970}"#,
+        #"{"status":"pulling bc07c81de745","digest":"sha256:bc07c81de745696fdf5afca05e065818a8149fb0c77266fb584d9b2cba3711ab","total":2142590208,"completed":241970}"#,
         #"{"status":"verifying sha256 digest"}"#,
         #"{"status":"writing manifest"}"#,
         #"{"status":"removing any unused layers"}"#,

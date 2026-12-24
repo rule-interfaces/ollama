@@ -3,6 +3,7 @@ import Cardinal
 import IETF_RFC_3339
 import IETF_RFC_3986
 import IETF_RFC_8259
+import NIST_FIPS_180
 
 extension Ollama.Decode {
     struct Fields {
@@ -61,6 +62,14 @@ extension Ollama.Decode.Fields {
 
     func nanoseconds(_ key: String) throws(Ollama.Decode.Error) -> Duration? {
         try int(key).map { Duration.nanoseconds($0) }
+    }
+
+    func digest(_ key: String, after prefix: String = "") throws(Ollama.Decode.Error) -> NIST.FIPS.`180`.Digest? {
+        guard let string = try string(key) else { return nil }
+        guard string.hasPrefix(prefix), let digest = NIST.FIPS.`180`.Digest(hex: String(string.dropFirst(prefix.count))) else {
+            throw .mismatch(key)
+        }
+        return digest
     }
 
     func date(_ key: String) throws(Ollama.Decode.Error) -> IETF.RFC.`3339`.DateTime? {
