@@ -1,0 +1,63 @@
+import Byte
+import HTTP
+import HTTP_Router
+import IETF_RFC_8259
+import IETF_RFC_9110
+import Ollama
+import Testing
+
+#if HTTPClient
+    import HTTP_Client
+#endif
+
+func value(_ text: String) throws -> IETF.RFC.`8259`.Value {
+    try text.utf8.span.bytes { bytes in try IETF.RFC.`8259`.Decode.parse(bytes) }
+}
+
+func canonical(_ value: IETF.RFC.`8259`.Value) -> IETF.RFC.`8259`.Value {
+    switch value {
+    case .number(let number): .number(.init(number.double))
+
+    case .array(let array): .array(.init(array.map(canonical)))
+
+    case .object(let object):
+        .object(.init(object.map { (key: $0.key, value: canonical($0.value)) }.sorted { $0.key < $1.key }))
+
+    default: value
+    }
+}
+
+func decode<Document: Ollama.Document>(_ text: String) throws -> Document {
+    try Document(bytes: Array(text.utf8))
+}
+
+func content(_ request: HTTP.Router.Request) -> String {
+    String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self)
+}
+
+func body(_ lines: [String]) -> [Byte] {
+    [Byte](utf8: lines.map { $0 + "\n" }.joined())
+}
+
+func pieces(_ chunks: [[Byte]]) -> AsyncStream<[Byte]> {
+    AsyncStream<[Byte]> { continuation in
+        for chunk in chunks { continuation.yield(chunk) }
+        continuation.finish()
+    }
+}
+
+func collect<Element>(_ chunks: Ollama.Chunks<Element>) async throws(Ollama.Failure) -> [Element] {
+    var elements: [Element] = []
+    for try await element in chunks { elements.append(element) }
+    return elements
+}
+
+#if HTTPClient
+    func client(status: IETF.RFC.`9110`.Status = .ok, _ chunks: [[Byte]]) -> HTTP.Client {
+        HTTP.Client(
+            streaming: .answered { _ in
+                IETF.RFC.`9110`.Message.Response(status: status, content: HTTP.Client.Body(chunks: chunks))
+            }
+        )
+    }
+#endif
