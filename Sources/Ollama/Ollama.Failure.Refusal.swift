@@ -3,6 +3,7 @@ public import Coder
 public import HTTP
 public import HTTP_Router
 public import IETF_RFC_9110
+import JSON
 
 extension Ollama.Failure {
     @frozen public struct Refusal: Sendable {
@@ -23,16 +24,14 @@ extension Ollama.Failure.Refusal: Coding {
 
     public func parse(_ input: inout HTTP.Router.Response) throws(HTTP.Router.Error) -> Ollama.Failure {
         guard input.status.isClientError || input.status.isServerError else { throw .mismatch }
-        let body: Ollama.Error?
-        do throws(Ollama.Decode.Error) {
-            body = try input.content.map { content throws(Ollama.Decode.Error) in
-                try Ollama.Error(bytes: content.map(\.bitPattern))
-            }
-        } catch {
-            body = nil
+        var error: Ollama.Error?
+        if let content = input.content, !content.isEmpty {
+            do throws(JSON.Error) {
+                error = Ollama.Error.reading(try JSON.coder.parse(content.span))
+            } catch {}
         }
         input.content = nil
-        return .refused(body, input.status)
+        return .refused(error, input.status)
     }
 
     public func serialize(_ output: Ollama.Failure, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
@@ -44,7 +43,11 @@ extension Ollama.Failure.Refusal: Coding {
             return
         }
         buffer.headers.append(HTTP.Field(name: .contentType, value: .init(unchecked: "application/json")))
-        buffer.content = error.bytes.map(Byte.init(bitPattern:))
+        do throws(JSON.Error) {
+            buffer.content = try error.written.map(Byte.init(bitPattern:))
+        } catch {
+            throw .unprintable
+        }
     }
 }
 

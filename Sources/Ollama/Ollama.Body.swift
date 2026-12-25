@@ -1,14 +1,10 @@
 import Coder
-import IETF_RFC_8259
 public import JSON
 
 extension Ollama {
     @frozen public struct Body<Value: Ollama.Streamable>: Sendable {
-        public let delivery: Ollama.Delivery
-
-        public init(_ delivery: Ollama.Delivery) {
-            self.delivery = delivery
-        }
+        @inlinable
+        public init() {}
     }
 }
 
@@ -22,23 +18,15 @@ extension Ollama.Body: JSON.Coding {
     public typealias Failure = JSON.Error
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
-        let json = try JSON.coder.parse(&input).value
-        let sent = json.object?["stream"]?.bool == false ? Ollama.Delivery.whole : .streamed
-        guard sent == delivery else {
-            throw .typeMismatch(expected: "\(delivery)", got: "\(sent)")
-        }
-        do throws(Ollama.Decode.Error) {
-            return try Value(json: json)
-        } catch {
-            throw .typeMismatch(expected: "\(Value.self)", got: "\(error)")
-        }
+        let value = try Value.coder.parse(json: try JSON.coder.parse(&input))
+        guard value.stream else { throw .typeMismatch(expected: "a streamed request", got: "stream false") }
+        return value
     }
 
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
-        var fields = Ollama.Encode.Fields()
-        for (key, value) in output.json.object ?? .init() { fields.set(key, value) }
-        fields.set("stream", flag: delivery == .streamed)
-        JSON.Encode.encode(fields.value, into: &buffer)
+        var value = copy output
+        value.stream = true
+        try Value.coder.serialize(value, into: &buffer)
     }
 }
 

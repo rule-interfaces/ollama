@@ -6,11 +6,11 @@ import Testing
 struct `Ollama.Chunks Tests` {}
 
 extension `Ollama.Chunks Tests` {
-    static func chunks(_ parts: [[Byte]]) -> Ollama.Chunks<Ollama.Generate.Response> {
+    static func chunks(_ parts: [[Byte]]) -> Ollama.Chunks<Ollama.GenerateResponse> {
         .init(pieces(parts))
     }
 
-    static func expected() throws -> [Ollama.Generate.Response] {
+    static func expected() throws -> [Ollama.GenerateResponse] {
         try Reference.generateStreamed.map(decode)
     }
 
@@ -61,9 +61,9 @@ extension `Ollama.Chunks Tests` {
 
     @Test
     func `a pull ends at success and is truncated before it`() async throws {
-        let all = Ollama.Chunks<Ollama.Model.Pull.Status>(pieces([body(Reference.pullStreamed)]))
+        let all = Ollama.Chunks<Ollama.StatusEvent>(pieces([body(Reference.pullStreamed)]))
         #expect(try await collect(all).count == 6)
-        let short = Ollama.Chunks<Ollama.Model.Pull.Status>(pieces([body(Array(Reference.pullStreamed.dropLast()))]))
+        let short = Ollama.Chunks<Ollama.StatusEvent>(pieces([body(Array(Reference.pullStreamed.dropLast()))]))
         await #expect(throws: Ollama.Failure.truncated) { _ = try await collect(short) }
     }
 }

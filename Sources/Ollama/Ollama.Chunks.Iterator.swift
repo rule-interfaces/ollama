@@ -1,5 +1,5 @@
 public import Byte
-import IETF_RFC_8259
+import JSON
 import Stream
 
 extension Ollama.Chunks {
@@ -72,28 +72,23 @@ extension Ollama.Chunks.Iterator: AsyncIteratorProtocol {
 
 extension Ollama.Chunks {
     static func element(_ line: Swift.Span<Byte>) throws(Ollama.Failure) -> Element {
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(line.count)
-        for index in line.indices { bytes.append(line[index].bitPattern) }
-        let json: IETF.RFC.`8259`.Value
-        do throws(Ollama.Decode.Error) {
-            json = try Ollama.Decode.parse(bytes.span)
+        let json: JSON
+        do throws(JSON.Error) {
+            json = try JSON.coder.parse(line)
         } catch {
             throw .unreadable
         }
-        if json.object?["error"] != nil {
-            let error: Ollama.Error
-            do throws(Ollama.Decode.Error) {
-                error = try Ollama.Error(json: json)
-            } catch {
-                throw .unreadable
-            }
+        if !json["error"].isNull {
+            guard let error = Ollama.Error.reading(json) else { throw .unreadable }
             throw .failed(error)
         }
-        do throws(Ollama.Decode.Error) {
-            return try Element(json: json)
+        let element: Element
+        do throws(JSON.Error) {
+            element = try Element.coder.parse(json: json)
         } catch {
             throw .unreadable
         }
+        guard element.isAnswer else { throw .unreadable }
+        return element
     }
 }

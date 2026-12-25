@@ -104,3 +104,17 @@ extension Reference {
         {"model": "llama3:13b"}
         """#
 }
+
+extension Reference {
+    static let toolResult = #"""
+        {"model": "llama3.2", "stream": false, "messages": [{"role": "assistant", "content": "", "thinking": "I need the weather.", "tool_calls": [{"id": "call_1", "function": {"name": "get_weather", "arguments": {"city": "Toronto"}}}]}, {"role": "tool", "content": "11 degrees celsius", "tool_name": "get_weather"}]}
+        """#
+
+    static let modelfile = #"""
+        {"modelfile":"FROM llava:latest"}
+        """#
+
+    static let searching = #"""
+        {"query": "What is Ollama?"}
+        """#
+}

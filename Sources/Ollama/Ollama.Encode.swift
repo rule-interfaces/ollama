@@ -1,3 +1,0 @@
-extension Ollama {
-    enum Encode {}
-}

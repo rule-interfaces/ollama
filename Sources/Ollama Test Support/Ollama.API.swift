@@ -2,60 +2,221 @@ public import Ollama
 
 extension Ollama.API {
     public static func answering(
-        chat: [Ollama.Chat.Response] = [],
-        generate: [Ollama.Generate.Response] = [],
-        embed: Ollama.Embed.Response = .init(model: "", embeddings: []),
-        models: Ollama.Model.List = .init(models: []),
-        information: Ollama.Model.Information = .init(),
-        pull: [Ollama.Model.Pull.Status] = [.init(status: "success")]
+        chat: Ollama.ChatResponse? = nil,
+        generate: Ollama.GenerateResponse? = nil,
+        embed: Ollama.EmbedResponse? = nil,
+        models: Ollama.ListResponse? = .init(models: []),
+        information: Ollama.ShowResponse? = nil,
+        status: Ollama.StatusResponse? = .init(status: "success"),
+        version: Ollama.VersionResponse? = nil
     ) -> Self {
-        let absent = Ollama.Failure.refused(.init(message: "no answer was given"), .notFound)
+        let failure = Ollama.Failure.refused(.init(message: "no answer was given"), .notFound)
+        @Sendable func given<Value>(_ value: Value?) throws(Ollama.Failure) -> Value {
+            guard let value else { throw failure }
+            return value
+        }
         return Self(
-            chat: Ollama.Chat(
-                stream: { _ throws(Ollama.Failure) in Ollama.Chunks(chat) },
-                create: { _ throws(Ollama.Failure) in
-                    guard let last = chat.last else { throw absent }
-                    return last
-                }
+            v1: Ollama.API.V1(
+                systemone: Ollama.API.V1.Systemone(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                chat: Ollama.API.V1.Chat(
+                    completions: Ollama.API.V1.Chat.Completions(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    )
+                ),
+                completions: Ollama.API.V1.Completions(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                responses: Ollama.API.V1.Responses(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                audio: Ollama.API.V1.Audio(
+                    speech: Ollama.API.V1.Audio.Speech(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    ),
+                    transcriptions: Ollama.API.V1.Audio.Transcriptions(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    ),
+                    translations: Ollama.API.V1.Audio.Translations(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    )
+                ),
+                models: Ollama.API.V1.Models(
+                    list: { _ throws(Ollama.Failure) in throw failure },
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                embeddings: Ollama.API.V1.Embeddings(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                messages: Ollama.API.V1.Messages(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                )
             ),
-            generate: Ollama.Generate(
-                stream: { _ throws(Ollama.Failure) in Ollama.Chunks(generate) },
-                create: { _ throws(Ollama.Failure) in
-                    guard let last = generate.last else { throw absent }
-                    return last
-                }
-            ),
-            embed: Ollama.Embed(create: { _ throws(Ollama.Failure) in embed }),
-            models: Ollama.Models(
-                list: { _ throws(Ollama.Failure) in models },
-                show: { _ throws(Ollama.Failure) in information },
-                pull: { _ throws(Ollama.Failure) in Ollama.Chunks(pull) },
-                remove: { _ throws(Ollama.Failure) in }
+            api: Ollama.API.Api(
+                generate: Ollama.API.Api.Generate(
+                    create: { _ throws(Ollama.Failure) in try given(generate) }
+                ),
+                chat: Ollama.API.Api.Chat(
+                    create: { _ throws(Ollama.Failure) in try given(chat) }
+                ),
+                embedValue: Ollama.API.Api.EmbedValue(
+                    create: { _ throws(Ollama.Failure) in try given(embed) }
+                ),
+                tags: Ollama.API.Api.Tags(
+                    get: { _ throws(Ollama.Failure) in try given(models) }
+                ),
+                ps: Ollama.API.Api.Ps(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                show: Ollama.API.Api.Show(
+                    create: { _ throws(Ollama.Failure) in try given(information) }
+                ),
+                create: Ollama.API.Api.Create(
+                    create: { _ throws(Ollama.Failure) in try given(status) }
+                ),
+                blobs: Ollama.API.Api.Blobs(
+                    update: { _ throws(Ollama.Failure) in throw failure },
+                    head: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                copy: Ollama.API.Api.Copy(
+                    create: { _ throws(Ollama.Failure) in try given(status) }
+                ),
+                pull: Ollama.API.Api.Pull(
+                    create: { _ throws(Ollama.Failure) in try given(status) }
+                ),
+                push: Ollama.API.Api.Push(
+                    create: { _ throws(Ollama.Failure) in try given(status) }
+                ),
+                delete: Ollama.API.Api.Delete(
+                    delete: { _ throws(Ollama.Failure) in }
+                ),
+                version: Ollama.API.Api.Version(
+                    get: { _ throws(Ollama.Failure) in try given(version) }
+                ),
+                webSearch: Ollama.API.Api.WebSearch(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                webFetch: Ollama.API.Api.WebFetch(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                usage: Ollama.API.Api.Usage(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                balance: Ollama.API.Api.Balance(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                )
             )
         )
     }
 
     public static func failing(_ failure: Ollama.Failure) -> Self {
         Self(
-            chat: Ollama.Chat(
-                stream: { _ throws(Ollama.Failure) in throw failure },
-                create: { _ throws(Ollama.Failure) in throw failure }
+            v1: Ollama.API.V1(
+                systemone: Ollama.API.V1.Systemone(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                chat: Ollama.API.V1.Chat(
+                    completions: Ollama.API.V1.Chat.Completions(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    )
+                ),
+                completions: Ollama.API.V1.Completions(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                responses: Ollama.API.V1.Responses(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                audio: Ollama.API.V1.Audio(
+                    speech: Ollama.API.V1.Audio.Speech(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    ),
+                    transcriptions: Ollama.API.V1.Audio.Transcriptions(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    ),
+                    translations: Ollama.API.V1.Audio.Translations(
+                        create: { _ throws(Ollama.Failure) in throw failure }
+                    )
+                ),
+                models: Ollama.API.V1.Models(
+                    list: { _ throws(Ollama.Failure) in throw failure },
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                embeddings: Ollama.API.V1.Embeddings(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                messages: Ollama.API.V1.Messages(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                )
             ),
-            generate: Ollama.Generate(
-                stream: { _ throws(Ollama.Failure) in throw failure },
-                create: { _ throws(Ollama.Failure) in throw failure }
-            ),
-            embed: Ollama.Embed(create: { _ throws(Ollama.Failure) in throw failure }),
-            models: Ollama.Models(
-                list: { _ throws(Ollama.Failure) in throw failure },
-                show: { _ throws(Ollama.Failure) in throw failure },
-                pull: { _ throws(Ollama.Failure) in throw failure },
-                remove: { _ throws(Ollama.Failure) in throw failure }
+            api: Ollama.API.Api(
+                generate: Ollama.API.Api.Generate(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                chat: Ollama.API.Api.Chat(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                embedValue: Ollama.API.Api.EmbedValue(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                tags: Ollama.API.Api.Tags(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                ps: Ollama.API.Api.Ps(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                show: Ollama.API.Api.Show(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                create: Ollama.API.Api.Create(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                blobs: Ollama.API.Api.Blobs(
+                    update: { _ throws(Ollama.Failure) in throw failure },
+                    head: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                copy: Ollama.API.Api.Copy(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                pull: Ollama.API.Api.Pull(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                push: Ollama.API.Api.Push(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                delete: Ollama.API.Api.Delete(
+                    delete: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                version: Ollama.API.Api.Version(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                webSearch: Ollama.API.Api.WebSearch(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                webFetch: Ollama.API.Api.WebFetch(
+                    create: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                usage: Ollama.API.Api.Usage(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                ),
+                balance: Ollama.API.Api.Balance(
+                    get: { _ throws(Ollama.Failure) in throw failure }
+                )
             )
         )
     }
 
-    public static func served(_ api: Ollama.API) -> @Sendable (HTTP.Router.Request) async -> HTTP.Router.Response {
-        { request in await HTTP.answer(request, with: api) }
+    public static func served(
+        _ api: Ollama.API,
+        streaming streams: Ollama.Streams = .answering()
+    ) -> @Sendable (HTTP.Router.Request) async -> HTTP.Router.Response {
+        { request in
+            do throws(HTTP.Router.Error) {
+                _ = try Ollama.Streams.router.call(for: request)
+                return await HTTP.answer(request, with: streams)
+            } catch {
+                return await HTTP.answer(request, with: api)
+            }
+        }
     }
 }

@@ -23,51 +23,62 @@ let package = Package(
             name: "LanguageModel",
             description: "Ollama Language Model: a model served by Ollama as a model of language-model"
         ),
+        .trait(name: "Generator", description: "Ollama Generator: writes Sources/Ollama/Generated from the pinned description"),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(
+            url: "https://github.com/rule-codes/openapi",
+            branch: "main",
+            traits: [.trait(name: "Command", condition: .when(traits: ["Generator"]))]
+        ),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
+        .package(
+            url: "https://github.com/rule-codes/http-router",
+            branch: "main",
+            traits: ["Either", "Form", "Interface", "JSON", "Multipart"]
+        ),
         .package(
             url: "https://github.com/rule-codes/http-client",
             branch: "main",
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
-        .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["IETF_RFC_4648", "Macros"]),
+        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["Macros"]),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
-        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/language-model", branch: "main"),
-        .package(url: "https://github.com/rule-codes/nist-fips-180", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
     ],
     targets: [
         .target(
             name: "Ollama",
             dependencies: [
-                .product(name: "Product Macro", package: "product"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Form", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "HTTP Router JSON", package: "http-router"),
+                .product(name: "HTTP Router Multipart", package: "http-router"),
                 .product(name: "HTTP Router Reply", package: "http-router"),
                 .product(name: "JSON", package: "json"),
-                .product(name: "Stream", package: "stream"),
+                .product(name: "JSON IETF RFC 4648", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "Form", package: "form"),
+                .product(name: "Form Macros", package: "form"),
                 .product(name: "Coder", package: "coder"),
+                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Stream", package: "stream"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
             ]
         ),
         .target(
@@ -77,6 +88,7 @@ let package = Package(
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
             ]
         ),
         .target(
@@ -95,6 +107,12 @@ let package = Package(
                 .target(name: "Ollama")
             ]
         ),
+        .executableTarget(
+            name: "Ollama Generator",
+            dependencies: [
+                .product(name: "OpenAPI Interface Command", package: "openapi", condition: .when(traits: ["Generator"]))
+            ]
+        ),
         .testTarget(
             name: "Ollama Tests",
             dependencies: [
@@ -110,15 +128,18 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "JSON", package: "json"),
             ]
         ),
         .testTarget(
             name: "Ollama Language Model Tests",
             dependencies: [
                 .target(name: "Ollama"),
+                .target(name: "Ollama Test Support"),
                 .target(name: "Ollama Language Model"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "JSON", package: "json"),
                 .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "Language Model Test Support", package: "language-model", condition: .when(traits: ["LanguageModel"])),
             ]

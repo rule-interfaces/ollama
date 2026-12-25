@@ -1,7 +1,9 @@
 public import Byte
 import HTTP
 import HTTP_Router
+import HTTP_Router_Interface
 import IETF_RFC_9110
+import JSON
 
 extension Ollama {
     public struct Chunks<Element: Ollama.Chunk>: Sendable {
@@ -28,10 +30,12 @@ extension Ollama.Chunks {
     }
 
     public init(_ chunks: [Element]) {
-        let lines = chunks.map(Self.line)
         self.init(start: {
-            var rest = lines[...]
-            return { () async throws(Ollama.Failure) -> [Byte]? in rest.popFirst() }
+            var rest = chunks[...]
+            return { () async throws(Ollama.Failure) -> [Byte]? in
+                guard let chunk = rest.popFirst() else { return nil }
+                return try Self.line(chunk)
+            }
         })
     }
 
@@ -42,29 +46,28 @@ extension Ollama.Chunks {
         self.init(start: {
             var chunks = body.makeAsyncIterator()
             return { () async throws(Ollama.Failure) -> [Byte]? in
-                var whole: [UInt8] = []
+                var whole: [Byte] = []
+                var error: Ollama.Error?
                 do {
                     while let chunk = try await chunks.next(isolation: #isolation) {
-                        whole.append(contentsOf: chunk.lazy.map(\.bitPattern))
+                        whole.append(contentsOf: chunk)
                     }
-                } catch {
-                    throw .refused(nil, status)
-                }
-                let body: Ollama.Error?
-                do throws(Ollama.Decode.Error) {
-                    body = try Ollama.Error(bytes: whole)
-                } catch {
-                    body = nil
-                }
-                throw .refused(body, status)
+                    error = Ollama.Error.reading(try JSON.coder.parse(whole.span))
+                } catch {}
+                throw .refused(error, status)
             }
         })
     }
 
-    static func line(_ chunk: Element) -> [Byte] {
-        var line = chunk.bytes.map(Byte.init(bitPattern:))
-        line.append(Byte(bitPattern: 0x0A))
-        return line
+    static func line(_ chunk: Element) throws(Ollama.Failure) -> [Byte] {
+        var bytes: [UInt8] = []
+        do throws(JSON.Error) {
+            try Element.coder.serialize(chunk, into: &bytes)
+        } catch {
+            throw .unreadable
+        }
+        bytes.append(0x0A)
+        return bytes.map(Byte.init(bitPattern:))
     }
 }
 
@@ -88,22 +91,26 @@ extension Ollama.Chunks {
         var status = HTTP.Status.ok
         do throws(Ollama.Failure) {
             for try await chunk in self {
-                content += Self.line(chunk)
+                content += try Self.line(chunk)
             }
         } catch {
-            switch error {
-            case .refused(let refusal, let code):
-                status = code
-                content = refusal.map { $0.bytes.map(Byte.init(bitPattern:)) } ?? []
+            do throws(JSON.Error) {
+                switch error {
+                case .refused(let refusal, let code):
+                    status = code
+                    content = try refusal.map { refusal throws(JSON.Error) in try refusal.written.map(Byte.init(bitPattern:)) } ?? []
 
-            case .failed(let failure):
-                content += failure.bytes.map(Byte.init(bitPattern:))
-                content.append(Byte(bitPattern: 0x0A))
+                case .failed(let failure):
+                    content += try failure.written.map(Byte.init(bitPattern:))
+                    content.append(Byte(bitPattern: 0x0A))
 
-            case .truncated:
-                break
+                case .truncated:
+                    break
 
-            case .unreachable, .unreadable:
+                case .unreachable, .unreadable:
+                    throw JSON.Error.typeMismatch(expected: "a reply", got: "no reply")
+                }
+            } catch {
                 throw .unprintable
             }
         }

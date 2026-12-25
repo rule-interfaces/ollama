@@ -3,6 +3,7 @@ import HTTP
 import HTTP_Router
 import IETF_RFC_8259
 import IETF_RFC_9110
+import JSON
 import Ollama
 import Testing
 
@@ -27,8 +28,14 @@ func canonical(_ value: IETF.RFC.`8259`.Value) -> IETF.RFC.`8259`.Value {
     }
 }
 
-func decode<Document: Ollama.Document>(_ text: String) throws -> Document {
-    try Document(bytes: Array(text.utf8))
+func decode<Document: JSON.Coded>(_ text: String) throws -> Document {
+    try Document.coder.parse(json: JSON(value(text)))
+}
+
+func encoded<Document: JSON.Coded>(_ document: Document) throws -> String {
+    var bytes: [UInt8] = []
+    try Document.coder.serialize(document, into: &bytes)
+    return String(decoding: bytes, as: UTF8.self)
 }
 
 func content(_ request: HTTP.Router.Request) -> String {

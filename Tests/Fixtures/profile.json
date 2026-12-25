@@ -1,0 +1,65 @@
+{
+  "namespace": "Ollama",
+  "oneModule": true,
+  "corrections": {
+    "components": {
+      "schemas": {
+        "ChatMessage": {
+          "properties": {
+            "thinking": {
+              "type": "string"
+            },
+            "tool_name": {
+              "type": "string"
+            }
+          }
+        },
+        "ToolCall": {
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        "ShowResponse": {
+          "properties": {
+            "modelfile": {
+              "type": "string"
+            }
+          }
+        },
+        "GenerateRequest": {
+          "required": [
+            "model",
+            "stream"
+          ]
+        },
+        "ChatRequest": {
+          "required": [
+            "model",
+            "messages",
+            "stream"
+          ]
+        },
+        "CreateRequest": {
+          "required": [
+            "model",
+            "stream"
+          ]
+        },
+        "PullRequest": {
+          "required": [
+            "model",
+            "stream"
+          ]
+        },
+        "PushRequest": {
+          "required": [
+            "model",
+            "stream"
+          ]
+        }
+      }
+    }
+  }
+}
