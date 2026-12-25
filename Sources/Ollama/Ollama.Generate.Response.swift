@@ -1,39 +1,23 @@
 public import IETF_RFC_3339
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Generate {
+    @Memberwise
     public struct Response: Sendable, Hashable {
         public var model: String
 
-        public var created: IETF.RFC.`3339`.DateTime?
+        public var created: IETF.RFC.`3339`.DateTime? = nil
 
         public var response: String
 
-        public var thinking: String?
+        public var thinking: String? = nil
 
         public var done: Bool
 
-        public var reason: Ollama.Reason?
+        public var reason: Ollama.Reason? = nil
 
-        public var usage: Ollama.Usage
-
-        public init(
-            model: String,
-            created: IETF.RFC.`3339`.DateTime? = nil,
-            response: String,
-            thinking: String? = nil,
-            done: Bool,
-            reason: Ollama.Reason? = nil,
-            usage: Ollama.Usage = .init()
-        ) {
-            self.model = model
-            self.created = created
-            self.response = response
-            self.thinking = thinking
-            self.done = done
-            self.reason = reason
-            self.usage = usage
-        }
+        public var usage: Ollama.Usage = .init()
     }
 }
 

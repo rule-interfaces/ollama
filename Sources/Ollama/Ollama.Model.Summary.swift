@@ -3,44 +3,26 @@ public import IETF_RFC_3339
 public import IETF_RFC_3986
 public import IETF_RFC_8259
 public import NIST_FIPS_180
+import Product_Macro
 
 extension Ollama.Model {
+    @Memberwise
     public struct Summary: Sendable, Hashable {
         public var name: String
 
-        public var model: String?
+        public var model: String? = nil
 
-        public var upstream: String?
+        public var upstream: String? = nil
 
-        public var origin: IETF.RFC.`3986`.URI?
+        public var origin: IETF.RFC.`3986`.URI? = nil
 
-        public var modified: IETF.RFC.`3339`.DateTime?
+        public var modified: IETF.RFC.`3339`.DateTime? = nil
 
-        public var size: Cardinal?
+        public var size: Cardinal? = nil
 
-        public var digest: NIST.FIPS.`180`.Digest?
+        public var digest: NIST.FIPS.`180`.Digest? = nil
 
-        public var details: Details?
-
-        public init(
-            name: String,
-            model: String? = nil,
-            upstream: String? = nil,
-            origin: IETF.RFC.`3986`.URI? = nil,
-            modified: IETF.RFC.`3339`.DateTime? = nil,
-            size: Cardinal? = nil,
-            digest: NIST.FIPS.`180`.Digest? = nil,
-            details: Details? = nil
-        ) {
-            self.name = name
-            self.model = model
-            self.upstream = upstream
-            self.origin = origin
-            self.modified = modified
-            self.size = size
-            self.digest = digest
-            self.details = details
-        }
+        public var details: Details? = nil
     }
 }
 

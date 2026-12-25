@@ -1,31 +1,19 @@
 public import Cardinal
 import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama {
+    @Memberwise
     public struct Usage: Sendable, Hashable {
-        public var total: Duration?
+        public var total: Duration? = nil
 
-        public var load: Duration?
+        public var load: Duration? = nil
 
-        public var prompt: Phase
+        public var prompt: Phase = .init()
 
-        public var answer: Phase
+        public var answer: Phase = .init()
 
-        public var cached: Cardinal?
-
-        public init(
-            total: Duration? = nil,
-            load: Duration? = nil,
-            prompt: Phase = .init(),
-            answer: Phase = .init(),
-            cached: Cardinal? = nil
-        ) {
-            self.total = total
-            self.load = load
-            self.prompt = prompt
-            self.answer = answer
-            self.cached = cached
-        }
+        public var cached: Cardinal? = nil
     }
 }
 

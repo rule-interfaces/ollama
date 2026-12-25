@@ -1,35 +1,21 @@
 public import Cardinal
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Embed {
+    @Memberwise
     public struct Request: Sendable, Hashable {
         public var model: String
 
         public var input: [String]
 
-        public var truncate: Bool?
+        public var truncate: Bool? = nil
 
-        public var dimensions: Cardinal?
+        public var dimensions: Cardinal? = nil
 
-        public var keepAlive: Ollama.Retention?
+        public var keepAlive: Ollama.Retention? = nil
 
-        public var options: Ollama.Options?
-
-        public init(
-            model: String,
-            input: [String],
-            truncate: Bool? = nil,
-            dimensions: Cardinal? = nil,
-            keepAlive: Ollama.Retention? = nil,
-            options: Ollama.Options? = nil
-        ) {
-            self.model = model
-            self.input = input
-            self.truncate = truncate
-            self.dimensions = dimensions
-            self.keepAlive = keepAlive
-            self.options = options
-        }
+        public var options: Ollama.Options? = nil
     }
 }
 

@@ -1,47 +1,27 @@
 public import Cardinal
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama {
+    @Memberwise
     public struct Options: Sendable, Hashable {
-        public var seed: Int64?
+        public var seed: Int64? = nil
 
-        public var temperature: Double?
+        public var temperature: Double? = nil
 
-        public var candidates: Cardinal?
+        public var candidates: Cardinal? = nil
 
-        public var nucleus: Double?
+        public var nucleus: Double? = nil
 
-        public var floor: Double?
+        public var floor: Double? = nil
 
-        public var stop: [String]?
+        public var stop: [String]? = nil
 
-        public var context: Cardinal?
+        public var context: Cardinal? = nil
 
-        public var prediction: Ollama.Prediction?
+        public var prediction: Ollama.Prediction? = nil
 
-        public var others: IETF.RFC.`8259`.Object
-
-        public init(
-            seed: Int64? = nil,
-            temperature: Double? = nil,
-            candidates: Cardinal? = nil,
-            nucleus: Double? = nil,
-            floor: Double? = nil,
-            stop: [String]? = nil,
-            context: Cardinal? = nil,
-            prediction: Ollama.Prediction? = nil,
-            others: IETF.RFC.`8259`.Object = .init()
-        ) {
-            self.seed = seed
-            self.temperature = temperature
-            self.candidates = candidates
-            self.nucleus = nucleus
-            self.floor = floor
-            self.stop = stop
-            self.context = context
-            self.prediction = prediction
-            self.others = others
-        }
+        public var others: IETF.RFC.`8259`.Object = .init()
     }
 }
 

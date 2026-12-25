@@ -1,50 +1,28 @@
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Generate {
+    @Memberwise
     public struct Request: Sendable, Hashable {
         public var model: String
 
-        public var prompt: String?
+        public var prompt: String? = nil
 
-        public var suffix: String?
+        public var suffix: String? = nil
 
-        public var images: [String]?
+        public var images: [String]? = nil
 
-        public var format: Ollama.Format?
+        public var format: Ollama.Format? = nil
 
-        public var system: String?
+        public var system: String? = nil
 
-        public var think: Ollama.Think?
+        public var think: Ollama.Think? = nil
 
-        public var raw: Bool?
+        public var raw: Bool? = nil
 
-        public var keepAlive: Ollama.Retention?
+        public var keepAlive: Ollama.Retention? = nil
 
-        public var options: Ollama.Options?
-
-        public init(
-            model: String,
-            prompt: String? = nil,
-            suffix: String? = nil,
-            images: [String]? = nil,
-            format: Ollama.Format? = nil,
-            system: String? = nil,
-            think: Ollama.Think? = nil,
-            raw: Bool? = nil,
-            keepAlive: Ollama.Retention? = nil,
-            options: Ollama.Options? = nil
-        ) {
-            self.model = model
-            self.prompt = prompt
-            self.suffix = suffix
-            self.images = images
-            self.format = format
-            self.system = system
-            self.think = think
-            self.raw = raw
-            self.keepAlive = keepAlive
-            self.options = options
-        }
+        public var options: Ollama.Options? = nil
     }
 }
 

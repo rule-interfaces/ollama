@@ -1,34 +1,20 @@
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Chat {
+    @Memberwise
     public struct Message: Sendable, Hashable {
         public var role: Role
 
         public var content: String
 
-        public var thinking: String?
+        public var thinking: String? = nil
 
-        public var images: [String]?
+        public var images: [String]? = nil
 
-        public var calls: [Ollama.Tool.Call]?
+        public var calls: [Ollama.Tool.Call]? = nil
 
-        public var tool: String?
-
-        public init(
-            role: Role,
-            content: String,
-            thinking: String? = nil,
-            images: [String]? = nil,
-            calls: [Ollama.Tool.Call]? = nil,
-            tool: String? = nil
-        ) {
-            self.role = role
-            self.content = content
-            self.thinking = thinking
-            self.images = images
-            self.calls = calls
-            self.tool = tool
-        }
+        public var tool: String? = nil
     }
 }
 

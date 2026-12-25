@@ -1,63 +1,35 @@
 public import IETF_RFC_3339
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Model {
+    @Memberwise
     public struct Information: Sendable, Hashable {
-        public var modelfile: String?
+        public var modelfile: String? = nil
 
-        public var parameters: String?
+        public var parameters: String? = nil
 
-        public var license: String?
+        public var license: String? = nil
 
-        public var licenses: [String]?
+        public var licenses: [String]? = nil
 
-        public var modified: IETF.RFC.`3339`.DateTime?
+        public var modified: IETF.RFC.`3339`.DateTime? = nil
 
-        public var details: Details?
+        public var details: Details? = nil
 
-        public var template: String?
+        public var template: String? = nil
 
-        public var renderer: String?
+        public var renderer: String? = nil
 
-        public var parser: String?
+        public var parser: String? = nil
 
-        public var origin: String?
+        public var origin: String? = nil
 
-        public var capabilities: [String]?
+        public var capabilities: [String]? = nil
 
-        public var information: IETF.RFC.`8259`.Value?
+        public var information: IETF.RFC.`8259`.Value? = nil
 
-        public var thinking: Thinking?
-
-        public init(
-            modelfile: String? = nil,
-            parameters: String? = nil,
-            license: String? = nil,
-            licenses: [String]? = nil,
-            modified: IETF.RFC.`3339`.DateTime? = nil,
-            details: Details? = nil,
-            template: String? = nil,
-            renderer: String? = nil,
-            parser: String? = nil,
-            origin: String? = nil,
-            capabilities: [String]? = nil,
-            information: IETF.RFC.`8259`.Value? = nil,
-            thinking: Thinking? = nil
-        ) {
-            self.modelfile = modelfile
-            self.parameters = parameters
-            self.license = license
-            self.licenses = licenses
-            self.modified = modified
-            self.details = details
-            self.template = template
-            self.renderer = renderer
-            self.parser = parser
-            self.origin = origin
-            self.capabilities = capabilities
-            self.information = information
-            self.thinking = thinking
-        }
+        public var thinking: Thinking? = nil
     }
 }
 

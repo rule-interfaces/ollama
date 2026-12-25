@@ -1,34 +1,20 @@
 public import IETF_RFC_8259
+import Product_Macro
 
 extension Ollama.Model {
+    @Memberwise
     public struct Details: Sendable, Hashable {
-        public var parent: String?
+        public var parent: String? = nil
 
-        public var format: String?
+        public var format: String? = nil
 
-        public var family: String?
+        public var family: String? = nil
 
-        public var families: [String]?
+        public var families: [String]? = nil
 
-        public var parameterSize: String?
+        public var parameterSize: String? = nil
 
-        public var quantizationLevel: String?
-
-        public init(
-            parent: String? = nil,
-            format: String? = nil,
-            family: String? = nil,
-            families: [String]? = nil,
-            parameterSize: String? = nil,
-            quantizationLevel: String? = nil
-        ) {
-            self.parent = parent
-            self.format = format
-            self.family = family
-            self.families = families
-            self.parameterSize = parameterSize
-            self.quantizationLevel = quantizationLevel
-        }
+        public var quantizationLevel: String? = nil
     }
 }
 
