@@ -4,6 +4,8 @@ Ollama's API, which runs language models on one's own machine, as a typed interf
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
+The API description in `Tests/Fixtures/openapi.yaml` keeps its own licence, MIT (`Tests/Fixtures/LICENSE-MIT`, with `Tests/Fixtures/NOTICE.md`). Our AGPL and commercial licence cover only what we add.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-interfaces/ollama-api", branch: "main")`
