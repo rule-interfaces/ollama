@@ -13,7 +13,7 @@
         ) -> HTTP.Client {
             client.prepared { request throws(HTTP.Client.Error) in
                 guard case .origin(let path, let query) = request.target else { throw .malformed }
-                let prefix = (base.path?.segments ?? []).filter { !$0.isEmpty }
+                let prefix = base.path.segments.filter { !$0.isEmpty }
                 var request = request
                 do {
                     let joined = try IETF.RFC.`3986`.URI.Path(segments: prefix + path)
