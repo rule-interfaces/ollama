@@ -1,80 +1,96 @@
 public import HTTP
+import HTTP_Router
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
+public import HTTP_Router_Reply
+public import HTTP_Router_Stream
 import IETF_RFC_9110
 public import Interface
 public import JSON
 public import JSON_Macros
+public import Ollama_Types
 
-extension Ollama.API.V1.Chat {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+extension OllamaContracts.API.V1.Chat {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Completions: Completions.Interface, Sendable {
         public protocol Interface {
-            func create(_ request: Ollama.API.V1.Chat.Completions.Request.Create) async throws(Ollama.Failure) -> Ollama.OpenAIChatCompletionResponse
+            func createStream(_ request: OllamaContracts.API.V1.Chat.Completions.Request.Create) async throws(Ollama.Failure) -> HTTP.Stream<Ollama.OpenAIChatCompletionChunk, Ollama.Failure>
+            func create(_ request: OllamaContracts.API.V1.Chat.Completions.Request.Create) async throws(Ollama.Failure) -> Ollama.OpenAIChatCompletionResponse
         }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions: HTTP.Interface {}
+extension OllamaContracts.API.V1.Chat.Completions: HTTP.Interface {}
 
-extension Ollama.API.V1.Chat.Completions.Create: HTTP.Operation {
+extension OllamaContracts.API.V1.Chat.Completions.Create: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
         "v1/chat/completions"
-        HTTP.Body.json(Ollama.API.V1.Chat.Completions.Request.Create.self)
+        HTTP.Body.json(OllamaContracts.API.V1.Chat.Completions.Request.Create.self, marking: "stream", as: false)
     }
 }
 
-extension Ollama.API.V1.Chat.Completions {
+extension OllamaContracts.API.V1.Chat.Completions.CreateStream: HTTP.Streaming {
+    public typealias Part = Ollama.OpenAIChatCompletionChunk
+
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "v1/chat/completions"
+        HTTP.Header.Exact<HTTP.Router.Request>(.accept, .init(unchecked: "text/event-stream"))
+        HTTP.Body.json(OllamaContracts.API.V1.Chat.Completions.Request.Create.self, marking: "stream", as: true)
+    }
+
+    public static var stream: HTTP.Reply.Stream { .init(.events, end: .word("[DONE]")) }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions {
     public enum Request {}
 }
 
-extension Ollama.API.V1.Chat.Completions.Request {
+extension OllamaContracts.API.V1.Chat.Completions.Request {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Create: Hashable, Sendable, JSON.Coded {
         public var model: String
-        public var messages: [Ollama.API.V1.Chat.Completions.Request.Create.Messages]
-        public var stream: Bool?
-        public var streamOptions: Ollama.API.V1.Chat.Completions.Request.Create.StreamOptions?
+        public var messages: [OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages]
+        public var streamOptions: OllamaContracts.API.V1.Chat.Completions.Request.Create.StreamOptions?
         public var maxTokens: Int64?
         public var seed: Int64?
-        public var stop: Ollama.API.V1.Chat.Completions.Request.Create.Stop?
+        public var stop: OllamaContracts.API.V1.Chat.Completions.Request.Create.Stop?
         public var temperature: Double?
         public var topP: Double?
         public var frequencyPenalty: Double?
         public var presencePenalty: Double?
         public var maxCompletionTokens: Int64?
-        public var responseFormat: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat?
-        public var tools: [Ollama.API.V1.Chat.Completions.Request.Create.Tools]?
+        public var responseFormat: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat?
+        public var tools: [OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools]?
         public var reasoningEffort: String?
-        public var reasoning: Ollama.API.V1.Chat.Completions.Request.Create.Reasoning?
+        public var reasoning: OllamaContracts.API.V1.Chat.Completions.Request.Create.Reasoning?
         public var logprobs: Bool?
         public var topLogprobs: Int64?
 
         public init(
             model: String,
-            messages: [Ollama.API.V1.Chat.Completions.Request.Create.Messages],
-            stream: Bool? = nil,
-            streamOptions: Ollama.API.V1.Chat.Completions.Request.Create.StreamOptions? = nil,
+            messages: [OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages],
+            streamOptions: OllamaContracts.API.V1.Chat.Completions.Request.Create.StreamOptions? = nil,
             maxTokens: Int64? = nil,
             seed: Int64? = nil,
-            stop: Ollama.API.V1.Chat.Completions.Request.Create.Stop? = nil,
+            stop: OllamaContracts.API.V1.Chat.Completions.Request.Create.Stop? = nil,
             temperature: Double? = nil,
             topP: Double? = nil,
             frequencyPenalty: Double? = nil,
             presencePenalty: Double? = nil,
             maxCompletionTokens: Int64? = nil,
-            responseFormat: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat? = nil,
-            tools: [Ollama.API.V1.Chat.Completions.Request.Create.Tools]? = nil,
+            responseFormat: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat? = nil,
+            tools: [OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools]? = nil,
             reasoningEffort: String? = nil,
-            reasoning: Ollama.API.V1.Chat.Completions.Request.Create.Reasoning? = nil,
+            reasoning: OllamaContracts.API.V1.Chat.Completions.Request.Create.Reasoning? = nil,
             logprobs: Bool? = nil,
             topLogprobs: Int64? = nil
         ) {
             self.model = model
             self.messages = messages
-            self.stream = stream
             self.streamOptions = streamOptions
             self.maxTokens = maxTokens
             self.seed = seed
@@ -94,57 +110,85 @@ extension Ollama.API.V1.Chat.Completions.Request {
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create.Messages {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.Stop {
+    public static var coder: Ollama.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(String.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(String.coder).json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages.Content {
+    public static var coder: Ollama.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(Ollama.OpenAIChatContentPart.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(Ollama.OpenAIChatContentPart.coder).json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages {
     public enum Content: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case list([Ollama.OpenAIChatContentPart])
         case other(JSON)
-        public static var coder: Ollama.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isString { return .text(try String.coder.parse(json: json)) }
-                    if json.isArray { return .list(try JSON.Array(Ollama.OpenAIChatContentPart.coder).parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .text(let value): try String.coder.json(value)
-                    case .list(let value): try JSON.Array(Ollama.OpenAIChatContentPart.coder).json(value)
-                    case .other(let value): value
-                    }
-                }
-            )
+    }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "text": .text
+            case "json_object": .jsonObject
+            case "json_schema": .jsonSchema
+            default: .other(rawValue)
+            }
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .text: "text"
+        case .jsonObject: "json_object"
+        case .jsonSchema: "json_schema"
+        case .other(let value): value
         }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat {
-    public enum TypeValue: Hashable, Sendable, JSON.Coded, RawRepresentable {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat {
+    public enum TypeValue: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case text
         case jsonObject
         case jsonSchema
         case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "text": .text
-                case "json_object": .jsonObject
-                case "json_schema": .jsonSchema
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .text: "text"
-            case .jsonObject: "json_object"
-            case .jsonSchema: "json_schema"
-            case .other(let value): value
-            }
-        }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat {
     @Coded(keys: .snake, nulls: .omitted)
     public struct JsonSchema: Hashable, Sendable, JSON.Coded {
         public var schema: JSON?
@@ -155,7 +199,17 @@ extension Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat {
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case function
+    }
+}
+
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct StreamOptions: Hashable, Sendable, JSON.Coded {
         public var includeUsage: Bool?
@@ -166,35 +220,19 @@ extension Ollama.API.V1.Chat.Completions.Request.Create {
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     public enum Stop: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case list([String])
         case other(JSON)
-        public static var coder: Ollama.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isString { return .text(try String.coder.parse(json: json)) }
-                    if json.isArray { return .list(try JSON.Array(String.coder).parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .text(let value): try String.coder.json(value)
-                    case .list(let value): try JSON.Array(String.coder).json(value)
-                    case .other(let value): value
-                    }
-                }
-            )
-        }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Messages: Hashable, Sendable, JSON.Coded {
         public var role: String
-        public var content: Ollama.API.V1.Chat.Completions.Request.Create.Messages.Content?
+        public var content: OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages.Content?
         public var name: String?
         public var reasoning: String?
         public var toolCalls: [Ollama.OpenAIChatToolCall]?
@@ -202,7 +240,7 @@ extension Ollama.API.V1.Chat.Completions.Request.Create {
 
         public init(
             role: String,
-            content: Ollama.API.V1.Chat.Completions.Request.Create.Messages.Content? = nil,
+            content: OllamaContracts.API.V1.Chat.Completions.Request.Create.Messages.Content? = nil,
             name: String? = nil,
             reasoning: String? = nil,
             toolCalls: [Ollama.OpenAIChatToolCall]? = nil,
@@ -218,33 +256,41 @@ extension Ollama.API.V1.Chat.Completions.Request.Create {
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct ResponseFormat: Hashable, Sendable, JSON.Coded {
-        public var type: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue
-        public var jsonSchema: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat.JsonSchema?
+        public var type: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue
+        public var jsonSchema: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat.JsonSchema?
 
-        public init(type: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue, jsonSchema: Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat.JsonSchema? = nil) {
+        public init(
+            type: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue,
+            jsonSchema: OllamaContracts.API.V1.Chat.Completions.Request.Create.ResponseFormat.JsonSchema? = nil
+        ) {
             self.type = type
             self.jsonSchema = jsonSchema
         }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Tools: Hashable, Sendable, JSON.Coded {
-        public var type: String
+        public let type: OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools.TypeValue
         public var function: Ollama.OpenAIGenerationFunction
 
-        public init(type: String, function: Ollama.OpenAIGenerationFunction) {
+        public init(function: Ollama.OpenAIGenerationFunction) {
+            self.function = function
+            self.type = .function
+        }
+
+        private init(type: OllamaContracts.API.V1.Chat.Completions.Request.Create.Tools.TypeValue, function: Ollama.OpenAIGenerationFunction) {
             self.type = type
             self.function = function
         }
     }
 }
 
-extension Ollama.API.V1.Chat.Completions.Request.Create {
+extension OllamaContracts.API.V1.Chat.Completions.Request.Create {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Reasoning: Hashable, Sendable, JSON.Coded {
         public var effort: String?

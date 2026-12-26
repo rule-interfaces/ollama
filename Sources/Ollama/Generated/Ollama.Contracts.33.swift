@@ -1,9 +1,9 @@
+public import Ollama_Types
+
 extension Ollama {
     public struct Path: Sendable {
-        let contract: Ollama.API
-        public var v1: Ollama.Path.V1 { .init(contract: contract) }
-        public var api: Ollama.Path.Api { .init(contract: contract) }
+        package let contract: OllamaContracts.API
 
-        public init(_ api: Ollama.API) { contract = api }
+        public init(_ api: OllamaContracts.API) { contract = api }
     }
 }

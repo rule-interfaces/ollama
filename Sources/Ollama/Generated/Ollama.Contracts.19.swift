@@ -5,32 +5,33 @@ import IETF_RFC_9110
 public import Interface
 public import JSON
 public import JSON_Macros
+public import Ollama_Types
 
-extension Ollama.API.Api {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+extension OllamaContracts.API.Api {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Show: Show.Interface, Sendable {
         public protocol Interface {
-            func create(_ request: Ollama.API.Api.Show.Request.Create) async throws(Ollama.Failure) -> Ollama.ShowResponse
+            func create(_ request: OllamaContracts.API.Api.Show.Request.Create) async throws(Ollama.Failure) -> Ollama.ShowResponse
         }
     }
 }
 
-extension Ollama.API.Api.Show: HTTP.Interface {}
+extension OllamaContracts.API.Api.Show: HTTP.Interface {}
 
-extension Ollama.API.Api.Show.Create: HTTP.Operation {
+extension OllamaContracts.API.Api.Show.Create: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
         "api/show"
-        HTTP.Body.json(Ollama.API.Api.Show.Request.Create.self)
+        HTTP.Body.json(OllamaContracts.API.Api.Show.Request.Create.self)
     }
 }
 
-extension Ollama.API.Api.Show {
+extension OllamaContracts.API.Api.Show {
     public enum Request {}
 }
 
-extension Ollama.API.Api.Show.Request {
+extension OllamaContracts.API.Api.Show.Request {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Create: Hashable, Sendable, JSON.Coded {
         public var model: String

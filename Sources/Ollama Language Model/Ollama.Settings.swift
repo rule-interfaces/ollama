@@ -48,7 +48,6 @@
             return Ollama.API.Api.Chat.Request.Create(
                 model: model.text,
                 messages: messages,
-                stream: false,
                 tools: turn.tools.isEmpty ? nil : turn.tools.map(Self.tool),
                 format: turn.shape.map { .object(JSON($0.value)) },
                 options: .init(
@@ -97,7 +96,6 @@
                 ])
             )
             return .init(
-                type: "function",
                 function: .init(name: tool.name, parameters: JSON(schema), description: tool.description)
             )
         }
@@ -108,8 +106,34 @@
             _ response: Ollama.ChatResponse,
             after uses: Int
         ) -> Language.Model.Reply {
+            piece(
+                text: response.message?.content,
+                calls: response.message?.toolCalls,
+                after: uses,
+                tokens: response.done == true ? tokens(response.promptEvalCount, response.evalCount) : nil
+            )
+        }
+
+        static func piece(
+            _ event: Ollama.ChatStreamEvent,
+            after uses: Int
+        ) -> Language.Model.Reply {
+            piece(
+                text: event.message?.content,
+                calls: event.message?.toolCalls,
+                after: uses,
+                tokens: event.done == true ? tokens(event.promptEvalCount, event.evalCount) : nil
+            )
+        }
+
+        private static func piece(
+            text: String?,
+            calls: [Ollama.ToolCall]?,
+            after uses: Int,
+            tokens: Language.Model.Tokens?
+        ) -> Language.Model.Reply {
             var named: [Language.Model.Use] = []
-            for (offset, call) in (response.message?.toolCalls ?? []).enumerated() {
+            for (offset, call) in (calls ?? []).enumerated() {
                 let arguments = call.function?.arguments?.value ?? .object(.init())
                 named.append(
                     .init(
@@ -119,18 +143,13 @@
                     )
                 )
             }
-            return Language.Model.Reply(
-                text: response.message?.content ?? "",
-                uses: named,
-                tokens: response.done == true ? tokens(response) : nil
-            )
+            return Language.Model.Reply(text: text ?? "", uses: named, tokens: tokens)
         }
 
-        static func tokens(_ response: Ollama.ChatResponse) -> Language.Model.Tokens? {
-            guard response.promptEvalCount != nil || response.evalCount != nil else { return nil }
-            return count(response.promptEvalCount) + count(response.evalCount)
+        static func tokens(_ prompt: Int64?, _ generated: Int64?) -> Language.Model.Tokens? {
+            guard prompt != nil || generated != nil else { return nil }
+            return count(prompt) + count(generated)
         }
-
         private static func count(_ tokens: Int64?) -> Language.Model.Tokens {
             Language.Model.Tokens(Cardinal(UInt(clamping: tokens ?? 0)))
         }
@@ -164,7 +183,7 @@
     }
 
     extension Ollama.Settings {
-        public func model(over api: Ollama.API, streaming: Ollama.Streams) -> Language.Model {
+        public func model(over api: Ollama.API) -> Language.Model {
             Language.Model(
                 { input throws(Language.Model.Error) in
                     let request = try request(input.turn)
@@ -176,14 +195,14 @@
                     }
                     return try reply(response)
                 },
-                stream: { input in pieces(input.turn, over: streaming) },
+                stream: { input in pieces(input.turn, over: api) },
                 availabilities: { _ in .fixed(.available) }
             )
         }
 
         public func pieces(
             _ turn: Language.Model.Turn,
-            over streams: Ollama.Streams
+            over api: Ollama.API
         ) -> Language.Model.Pieces {
             Language.Model.Pieces {
                 var reader: Ollama.Settings.Reader?
@@ -191,7 +210,7 @@
                     if reader == nil {
                         let request = try request(turn)
                         do throws(Ollama.Failure) {
-                            reader = .init(try await streams.chat(request))
+                            reader = .init(try await api.api.chat.createStream(request))
                         } catch {
                             throw Self.failure(error)
                         }

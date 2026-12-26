@@ -19,26 +19,25 @@ The API description in `Tests/Fixtures/openapi.yaml` keeps its own licence, MIT 
 ```swift
 let http = try Ollama.client(over: network)
 let ollama = Ollama.API(over: http)
-let streams = Ollama.Streams(over: http)
 
 let models = try await ollama.api.tags.get()
-let answer = try await ollama.api.chat.create(.init(model: "llama3.2", messages: messages, stream: false))
-let pieces = try await streams.chat(.init(model: "llama3.2", messages: messages, stream: true))
+let answer = try await ollama.api.chat.create(.init(model: "llama3.2", messages: messages))
+let pieces = try await ollama.api.chat.createStream(.init(model: "llama3.2", messages: messages))
 
 let settings = Ollama.Settings(model: "llama3.2", limit: 1024)
-let model = settings.model(over: ollama, streaming: streams)
+let model = settings.model(over: ollama)
 ```
 
 `network` is an `HTTP.Client`. The server is `Ollama.base` (`http://localhost:11434`) unless `client(base:over:)` names another. Web search, web fetch, usage and balance go to `https://ollama.com`, which needs `client(key:over:)`.
 
-Ollama's server streams unless told otherwise, so `chat`, `generate`, `create`, `pull` and `push` requests say `stream`: false for the calls of `Ollama.API`. The calls of `Ollama.Streams` send true themselves.
+Ollama's server streams unless told otherwise, so `create` sends `stream`: false and `createStream` sends true; no request says it.
 
-A streamed call returns `Ollama.Chunks`, an asynchronous sequence. It ends at the object that says it is done; a stream that stops before it throws `Ollama.Failure.truncated`, and an error object in the middle throws `.failed`. A streamed call that Ollama refuses, as for a model that is not there, throws `.refused` when it is first read.
+A streamed call returns `HTTP.Stream`, an asynchronous sequence of typed parts: `chat`, `generate`, `create`, `pull` and `push` under `api`, and `chat.completions`, `completions`, `responses`, `audio.transcriptions`, `audio.translations` and `messages` under `v1`. It ends at the part that says it is done; a stream that stops before it throws `Ollama.Failure.truncated`, and an error object in the middle throws `.failed`. A streamed call that Ollama refuses, as for a model that is not there, throws `.refused` at the call.
+
+The part types of the `/v1` streams are not in Ollama's description: they are stated in `Tests/Fixtures/profile.json` from Ollama's source (`openai/openai.go`, `openai/responses.go`, `server/transcription.go`, `anthropic/anthropic.go`) at the pinned commit.
 
 ## Description
 
-`Sources/Ollama/Generated` is written from Ollama's `docs/openapi.yaml` (MIT), pinned in `Tests/Fixtures`, with the corrections in `Tests/Fixtures/profile.json`:
+`Sources/Ollama/Generated` and `Sources/Ollama Types/Generated` are written from Ollama's `docs/openapi.yaml` (MIT), pinned in `Tests/Fixtures`, with the corrections in `Tests/Fixtures/profile.json`:
 
 `swift run --traits Generator "Ollama Generator" generate --description Tests/Fixtures/openapi.yaml`
-
-The `/v1` calls that stream server-sent events are given whole only.

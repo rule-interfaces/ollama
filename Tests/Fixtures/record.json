@@ -11,24 +11,299 @@
     "HEAD /api/blobs/{digest}": "api.digest(_:).head",
     "POST /api/blobs/{digest}": "api.digest(_:).update",
     "POST /api/chat": "api.chat.create",
+    "POST /api/chat (stream)": "api.chat.createStream",
     "POST /api/copy": "api.copy.create",
     "POST /api/create": "api.create.create",
+    "POST /api/create (stream)": "api.create.createStream",
     "POST /api/embed": "api.embed.create",
     "POST /api/generate": "api.generate.create",
+    "POST /api/generate (stream)": "api.generate.createStream",
     "POST /api/pull": "api.pull.create",
+    "POST /api/pull (stream)": "api.pull.createStream",
     "POST /api/push": "api.push.create",
+    "POST /api/push (stream)": "api.push.createStream",
     "POST /api/show": "api.show.create",
     "POST /api/web_fetch": "api.webFetch.create",
     "POST /api/web_search": "api.webSearch.create",
     "POST /v1/audio/speech": "v1.audio.speech.create",
     "POST /v1/audio/transcriptions": "v1.audio.transcriptions.create",
+    "POST /v1/audio/transcriptions (stream)": "v1.audio.transcriptions.createStream",
     "POST /v1/audio/translations": "v1.audio.translations.create",
+    "POST /v1/audio/translations (stream)": "v1.audio.translations.createStream",
     "POST /v1/chat/completions": "v1.chat.completions.create",
+    "POST /v1/chat/completions (stream)": "v1.chat.completions.createStream",
     "POST /v1/completions": "v1.completions.create",
+    "POST /v1/completions (stream)": "v1.completions.createStream",
     "POST /v1/embeddings": "v1.embeddings.create",
     "POST /v1/messages": "v1.messages.create",
+    "POST /v1/messages (stream)": "v1.messages.createStream",
     "POST /v1/responses": "v1.responses.create",
+    "POST /v1/responses (stream)": "v1.responses.createStream",
     "POST /v1/systemone": "v1.systemone.create"
+  },
+  "cases": {
+    "Ollama.API.Api.Chat.Request.Create.Format": {
+      "object": "object",
+      "string(json)": "json"
+    },
+    "Ollama.API.Api.Chat.Request.Create.KeepAlive": {
+      "number": "number",
+      "string": "text"
+    },
+    "Ollama.API.Api.Create.Request.Create.License": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.API.Api.EmbedValue.Request.Create.Input": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.API.Api.Generate.Request.Create.Format": {
+      "object": "object",
+      "string": "text"
+    },
+    "Ollama.API.Api.Generate.Request.Create.KeepAlive": {
+      "number": "number",
+      "string": "text"
+    },
+    "Ollama.API.Api.Usage.Request.GetQuery.Range": {
+      "24h": "_24H",
+      "30d": "_30D",
+      "7d": "_7D"
+    },
+    "Ollama.API.Api.Usage.Request.GetQuery.Scope": {
+      "self": "self",
+      "team": "team"
+    },
+    "Ollama.API.V1.Audio.Speech.Request.Create.ResponseFormat": {
+      "pcm": "pcm",
+      "wav": "wav"
+    },
+    "Ollama.API.V1.Audio.Speech.Request.Create.StreamFormat": {
+      "audio": "audio"
+    },
+    "Ollama.API.V1.Audio.Transcriptions.Reply.Create": {
+      "OpenAIAudioTextResponse": "openAiAudioTextResponse",
+      "OpenAIAudioVerboseTextResponse": "openAiAudioVerboseTextResponse"
+    },
+    "Ollama.API.V1.Audio.Transcriptions.Request.Create.Values.ResponseFormat": {
+      "json": "json",
+      "text": "text",
+      "verbose_json": "verboseJson"
+    },
+    "Ollama.API.V1.Audio.Translations.Reply.Create": {
+      "OpenAIAudioTextResponse": "openAiAudioTextResponse",
+      "OpenAIAudioVerboseTextResponse": "openAiAudioVerboseTextResponse"
+    },
+    "Ollama.API.V1.Audio.Translations.Request.Create.Values.ResponseFormat": {
+      "json": "json",
+      "text": "text",
+      "verbose_json": "verboseJson"
+    },
+    "Ollama.API.V1.Chat.Completions.Request.Create.Messages.Content": {
+      "OpenAIChatContentPart[]": "list",
+      "string": "text"
+    },
+    "Ollama.API.V1.Chat.Completions.Request.Create.ResponseFormat.TypeValue": {
+      "json_object": "jsonObject",
+      "json_schema": "jsonSchema",
+      "text": "text"
+    },
+    "Ollama.API.V1.Chat.Completions.Request.Create.Stop": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.API.V1.Chat.Completions.Request.Create.Tools.TypeValue": {
+      "function": "function"
+    },
+    "Ollama.API.V1.Completions.Request.Create.Stop": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.API.V1.Embeddings.Request.Create.EncodingFormat": {
+      "base64": "base64",
+      "float": "float"
+    },
+    "Ollama.API.V1.Embeddings.Request.Create.Input": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.API.V1.Messages.Request.Create.Messages.Content": {
+      "AnthropicMessageInputBlock[]": "list",
+      "string": "text"
+    },
+    "Ollama.API.V1.Messages.Request.Create.Messages.Role": {
+      "assistant": "assistant",
+      "user": "user"
+    },
+    "Ollama.API.V1.Messages.Request.Create.System": {
+      "object(type=text)[]": "list",
+      "string": "text"
+    },
+    "Ollama.API.V1.Messages.Request.Create.System.List.TypeValue": {
+      "text": "text"
+    },
+    "Ollama.API.V1.Messages.Request.Create.Thinking.TypeValue": {
+      "adaptive": "adaptive",
+      "disabled": "disabled",
+      "enabled": "enabled"
+    },
+    "Ollama.API.V1.Responses.Request.Create.Input": {
+      "any[]": "list",
+      "string": "text"
+    },
+    "Ollama.API.V1.Responses.Request.Create.Input.List": {
+      "OpenAIResponsesFunctionCall": "openAiResponsesFunctionCall",
+      "OpenAIResponsesFunctionCallOutput": "openAiResponsesFunctionCallOutput",
+      "OpenAIResponsesInputMessage": "openAiResponsesInputMessage",
+      "object": "otherInputItem"
+    },
+    "Ollama.API.V1.Responses.Request.Create.Truncation": {
+      "auto": "auto",
+      "disabled": "disabled"
+    },
+    "Ollama.API.V1.Systemone.Request.Create.KeepAlive": {
+      "number": "number",
+      "string": "text"
+    },
+    "Ollama.API.V1.Systemone.Request.Create.Questions": {
+      "SystemOneChoiceQuestion": "systemOneChoiceQuestion",
+      "SystemOneNoulQuestion": "systemOneNoulQuestion",
+      "SystemOneScoreQuestion": "systemOneScoreQuestion"
+    },
+    "Ollama.AnthropicMessageInputBlock.Content": {
+      "object[]": "list",
+      "string": "text"
+    },
+    "Ollama.AnthropicMessageInputBlock.Source.TypeValue": {
+      "base64": "base64"
+    },
+    "Ollama.AnthropicMessagesResponse.Role": {
+      "assistant": "assistant"
+    },
+    "Ollama.AnthropicMessagesResponse.TypeValue": {
+      "message": "message"
+    },
+    "Ollama.BalanceResponse.Included": {
+      "IncludedBalance": "includedBalance",
+      "LegacyIncludedBalance": "legacyIncludedBalance"
+    },
+    "Ollama.ChatMessage.Role": {
+      "assistant": "assistant",
+      "system": "system",
+      "tool": "tool",
+      "user": "user"
+    },
+    "Ollama.ModelOptions.Stop": {
+      "string": "text",
+      "string[]": "list"
+    },
+    "Ollama.OpenAIAudioVerboseTextResponse.Task": {
+      "transcribe": "transcribe",
+      "translate": "translate"
+    },
+    "Ollama.OpenAIChatCompletionResponse.Choices.Message.Role": {
+      "assistant": "assistant"
+    },
+    "Ollama.OpenAIChatCompletionResponse.Object": {
+      "chat.completion": "chatCompletion"
+    },
+    "Ollama.OpenAIChatContentPart.ImageUrl": {
+      "object": "object",
+      "string": "text"
+    },
+    "Ollama.OpenAIEmbeddingList.Data.Embedding": {
+      "number[]": "list",
+      "string": "text"
+    },
+    "Ollama.OpenAIEmbeddingList.Data.Object": {
+      "embedding": "embedding"
+    },
+    "Ollama.OpenAIEmbeddingList.Object": {
+      "list": "list"
+    },
+    "Ollama.OpenAIModel.Object": {
+      "model": "model"
+    },
+    "Ollama.OpenAIModelList.Object": {
+      "list": "list"
+    },
+    "Ollama.OpenAIResponsesFunctionCall.TypeValue": {
+      "function_call": "functionCall"
+    },
+    "Ollama.OpenAIResponsesFunctionCallOutput.Output": {
+      "object[]": "list",
+      "string": "text"
+    },
+    "Ollama.OpenAIResponsesFunctionCallOutput.TypeValue": {
+      "function_call_output": "functionCallOutput"
+    },
+    "Ollama.OpenAIResponsesInputMessage.Content": {
+      "object[]": "list",
+      "string": "text"
+    },
+    "Ollama.OpenAIResponsesResponse.Object": {
+      "response": "response"
+    },
+    "Ollama.OpenAITextCompletionResponse.Object": {
+      "text_completion": "textCompletion"
+    },
+    "Ollama.SystemOneChoiceAnswer.TypeValue": {
+      "choice": "choice"
+    },
+    "Ollama.SystemOneChoiceQuestion.TypeValue": {
+      "choice": "choice"
+    },
+    "Ollama.SystemOneContent": {
+      "any[]": "list",
+      "object": "object",
+      "string": "text"
+    },
+    "Ollama.SystemOneNoulAnswer.TypeValue": {
+      "noul": "noul"
+    },
+    "Ollama.SystemOneNoulQuestion.TypeValue": {
+      "noul": "noul"
+    },
+    "Ollama.SystemOneResponse.Answers": {
+      "SystemOneChoiceAnswer": "systemOneChoiceAnswer",
+      "SystemOneNoulAnswer": "systemOneNoulAnswer",
+      "SystemOneScoreAnswer": "systemOneScoreAnswer"
+    },
+    "Ollama.SystemOneScoreAnswer.TypeValue": {
+      "score": "score"
+    },
+    "Ollama.SystemOneScoreQuestion.TypeValue": {
+      "score": "score"
+    },
+    "Ollama.ThinkValue": {
+      "boolean": "flag",
+      "string": "text"
+    },
+    "Ollama.Thinking.Default": {
+      "boolean": "flag",
+      "string": "text"
+    },
+    "Ollama.Thinking.Values": {
+      "boolean": "flag",
+      "string": "text"
+    },
+    "Ollama.ToolDefinition.TypeValue": {
+      "function": "function"
+    },
+    "Ollama.UsageResponse.Granularity": {
+      "day": "day",
+      "hour": "hour"
+    },
+    "Ollama.UsageResponse.Range": {
+      "24h": "_24H",
+      "30d": "_30D",
+      "7d": "_7D"
+    },
+    "Ollama.UsageResponse.Scope": {
+      "self": "self",
+      "team": "team"
+    }
   },
   "nested": [
     "Ollama.API.Api.Chat.Request.Create",
@@ -53,6 +328,7 @@
     "Ollama.API.Api.WebSearch.Request.Create",
     "Ollama.API.V1.Audio.Speech.Request.Create",
     "Ollama.API.V1.Audio.Speech.Request.Create.ResponseFormat",
+    "Ollama.API.V1.Audio.Speech.Request.Create.StreamFormat",
     "Ollama.API.V1.Audio.Transcriptions.Reply.Create",
     "Ollama.API.V1.Audio.Transcriptions.Request.Create",
     "Ollama.API.V1.Audio.Transcriptions.Request.Create.Values",
@@ -71,6 +347,7 @@
     "Ollama.API.V1.Chat.Completions.Request.Create.Stop",
     "Ollama.API.V1.Chat.Completions.Request.Create.StreamOptions",
     "Ollama.API.V1.Chat.Completions.Request.Create.Tools",
+    "Ollama.API.V1.Chat.Completions.Request.Create.Tools.TypeValue",
     "Ollama.API.V1.Completions.Request.Create",
     "Ollama.API.V1.Completions.Request.Create.Stop",
     "Ollama.API.V1.Completions.Request.Create.StreamOptions",
@@ -84,6 +361,7 @@
     "Ollama.API.V1.Messages.Request.Create.OutputConfig",
     "Ollama.API.V1.Messages.Request.Create.System",
     "Ollama.API.V1.Messages.Request.Create.System.List",
+    "Ollama.API.V1.Messages.Request.Create.System.List.TypeValue",
     "Ollama.API.V1.Messages.Request.Create.Thinking",
     "Ollama.API.V1.Messages.Request.Create.Thinking.TypeValue",
     "Ollama.API.V1.Messages.Request.Create.Tools",
@@ -92,7 +370,7 @@
     "Ollama.API.V1.Responses.Request.Create",
     "Ollama.API.V1.Responses.Request.Create.Input",
     "Ollama.API.V1.Responses.Request.Create.Input.List",
-    "Ollama.API.V1.Responses.Request.Create.Input.List.Object",
+    "Ollama.API.V1.Responses.Request.Create.Input.List.OtherInputItem",
     "Ollama.API.V1.Responses.Request.Create.Reasoning",
     "Ollama.API.V1.Responses.Request.Create.Text",
     "Ollama.API.V1.Responses.Request.Create.Text.Format",
@@ -103,46 +381,73 @@
     "Ollama.API.V1.Systemone.Request.Create.Questions",
     "Ollama.AnthropicMessageInputBlock.Content",
     "Ollama.AnthropicMessageInputBlock.Source",
+    "Ollama.AnthropicMessageInputBlock.Source.TypeValue",
     "Ollama.AnthropicMessagesResponse.Content",
+    "Ollama.AnthropicMessagesResponse.Role",
+    "Ollama.AnthropicMessagesResponse.TypeValue",
     "Ollama.AnthropicMessagesResponse.Usage",
+    "Ollama.AnthropicMessagesStreamEvent.Delta",
+    "Ollama.AnthropicMessagesStreamEvent.Error",
+    "Ollama.AnthropicMessagesStreamEvent.Usage",
     "Ollama.BalanceResponse.Included",
     "Ollama.BalanceResponse.Purchased",
     "Ollama.ChatMessage.Role",
     "Ollama.ChatResponse.Message",
+    "Ollama.ChatStreamEvent.Message",
     "Ollama.IncludedBalance.Period",
     "Ollama.ModelOptions.Stop",
     "Ollama.ModelSummary.Details",
     "Ollama.OpenAIAudioVerboseTextResponse.Segments",
     "Ollama.OpenAIAudioVerboseTextResponse.Task",
+    "Ollama.OpenAIChatCompletionChunk.Choices",
+    "Ollama.OpenAIChatCompletionChunk.Choices.Delta",
     "Ollama.OpenAIChatCompletionResponse.Choices",
     "Ollama.OpenAIChatCompletionResponse.Choices.Message",
+    "Ollama.OpenAIChatCompletionResponse.Choices.Message.Role",
+    "Ollama.OpenAIChatCompletionResponse.Object",
     "Ollama.OpenAIChatContentPart.ImageUrl",
     "Ollama.OpenAIChatContentPart.ImageUrl.Object",
     "Ollama.OpenAIChatContentPart.InputAudio",
     "Ollama.OpenAIChatToolCall.Function",
     "Ollama.OpenAIEmbeddingList.Data",
     "Ollama.OpenAIEmbeddingList.Data.Embedding",
+    "Ollama.OpenAIEmbeddingList.Data.Object",
+    "Ollama.OpenAIEmbeddingList.Object",
     "Ollama.OpenAIEmbeddingList.Usage",
     "Ollama.OpenAIGenerationUsage.PromptTokensDetails",
+    "Ollama.OpenAIModel.Object",
+    "Ollama.OpenAIModelList.Object",
+    "Ollama.OpenAIResponsesFunctionCall.TypeValue",
     "Ollama.OpenAIResponsesFunctionCallOutput.Output",
     "Ollama.OpenAIResponsesFunctionCallOutput.Output.List",
+    "Ollama.OpenAIResponsesFunctionCallOutput.TypeValue",
     "Ollama.OpenAIResponsesInputMessage.Content",
-    "Ollama.OpenAIResponsesResponse.ErrorValue",
+    "Ollama.OpenAIResponsesResponse.Error",
     "Ollama.OpenAIResponsesResponse.IncompleteDetails",
+    "Ollama.OpenAIResponsesResponse.Object",
     "Ollama.OpenAIResponsesResponse.Output",
     "Ollama.OpenAIResponsesResponse.Output.Content",
     "Ollama.OpenAIResponsesResponse.Output.Summary",
     "Ollama.OpenAIResponsesResponse.Usage",
     "Ollama.OpenAIResponsesResponse.Usage.InputTokensDetails",
     "Ollama.OpenAIResponsesResponse.Usage.OutputTokensDetails",
+    "Ollama.OpenAITextCompletionChunk.Choices",
     "Ollama.OpenAITextCompletionResponse.Choices",
+    "Ollama.OpenAITextCompletionResponse.Object",
+    "Ollama.SystemOneChoiceAnswer.TypeValue",
+    "Ollama.SystemOneChoiceQuestion.TypeValue",
+    "Ollama.SystemOneNoulAnswer.TypeValue",
     "Ollama.SystemOneNoulQuestion.Criteria",
+    "Ollama.SystemOneNoulQuestion.TypeValue",
     "Ollama.SystemOneResponse.Answers",
     "Ollama.SystemOneResponse.Usage",
+    "Ollama.SystemOneScoreAnswer.TypeValue",
+    "Ollama.SystemOneScoreQuestion.TypeValue",
     "Ollama.Thinking.Default",
     "Ollama.Thinking.Values",
     "Ollama.ToolCall.Function",
     "Ollama.ToolDefinition.Function",
+    "Ollama.ToolDefinition.TypeValue",
     "Ollama.UsageResponse.Granularity",
     "Ollama.UsageResponse.Range",
     "Ollama.UsageResponse.Scope"
@@ -159,33 +464,47 @@
     "HEAD /api/blobs/{digest}": "api.blobs.head(digest:)",
     "POST /api/blobs/{digest}": "api.blobs.update(digest:_:)",
     "POST /api/chat": "api.chat.create(_:)",
+    "POST /api/chat (stream)": "api.chat.createStream(_:)",
     "POST /api/copy": "api.copy.create(_:)",
     "POST /api/create": "api.create.create(_:)",
+    "POST /api/create (stream)": "api.create.createStream(_:)",
     "POST /api/embed": "api.embedValue.create(_:)",
     "POST /api/generate": "api.generate.create(_:)",
+    "POST /api/generate (stream)": "api.generate.createStream(_:)",
     "POST /api/pull": "api.pull.create(_:)",
+    "POST /api/pull (stream)": "api.pull.createStream(_:)",
     "POST /api/push": "api.push.create(_:)",
+    "POST /api/push (stream)": "api.push.createStream(_:)",
     "POST /api/show": "api.show.create(_:)",
     "POST /api/web_fetch": "api.webFetch.create(_:)",
     "POST /api/web_search": "api.webSearch.create(_:)",
     "POST /v1/audio/speech": "v1.audio.speech.create(_:)",
     "POST /v1/audio/transcriptions": "v1.audio.transcriptions.create(_:)",
+    "POST /v1/audio/transcriptions (stream)": "v1.audio.transcriptions.createStream(_:)",
     "POST /v1/audio/translations": "v1.audio.translations.create(_:)",
+    "POST /v1/audio/translations (stream)": "v1.audio.translations.createStream(_:)",
     "POST /v1/chat/completions": "v1.chat.completions.create(_:)",
+    "POST /v1/chat/completions (stream)": "v1.chat.completions.createStream(_:)",
     "POST /v1/completions": "v1.completions.create(_:)",
+    "POST /v1/completions (stream)": "v1.completions.createStream(_:)",
     "POST /v1/embeddings": "v1.embeddings.create(_:)",
     "POST /v1/messages": "v1.messages.create(_:_:)",
+    "POST /v1/messages (stream)": "v1.messages.createStream(_:_:)",
     "POST /v1/responses": "v1.responses.create(_:)",
+    "POST /v1/responses (stream)": "v1.responses.createStream(_:)",
     "POST /v1/systemone": "v1.systemone.create(_:)"
   },
   "types": {
     "AnthropicMessageInputBlock": "AnthropicMessageInputBlock",
     "AnthropicMessagesResponse": "AnthropicMessagesResponse",
+    "AnthropicMessagesStreamEvent": "AnthropicMessagesStreamEvent",
     "BalanceResponse": "BalanceResponse",
     "ChatMessage": "ChatMessage",
     "ChatResponse": "ChatResponse",
+    "ChatStreamEvent": "ChatStreamEvent",
     "EmbedResponse": "EmbedResponse",
     "GenerateResponse": "GenerateResponse",
+    "GenerateStreamEvent": "GenerateStreamEvent",
     "IncludedBalance": "IncludedBalance",
     "LegacyBalanceLimit": "LegacyBalanceLimit",
     "LegacyIncludedBalance": "LegacyIncludedBalance",
@@ -195,6 +514,7 @@
     "ModelSummary": "ModelSummary",
     "OpenAIAudioTextResponse": "OpenAIAudioTextResponse",
     "OpenAIAudioVerboseTextResponse": "OpenAIAudioVerboseTextResponse",
+    "OpenAIChatCompletionChunk": "OpenAIChatCompletionChunk",
     "OpenAIChatCompletionResponse": "OpenAIChatCompletionResponse",
     "OpenAIChatContentPart": "OpenAIChatContentPart",
     "OpenAIChatToolCall": "OpenAIChatToolCall",
@@ -207,10 +527,14 @@
     "OpenAIResponsesFunctionCallOutput": "OpenAIResponsesFunctionCallOutput",
     "OpenAIResponsesInputMessage": "OpenAIResponsesInputMessage",
     "OpenAIResponsesResponse": "OpenAIResponsesResponse",
+    "OpenAIResponsesStreamEvent": "OpenAIResponsesStreamEvent",
+    "OpenAITextCompletionChunk": "OpenAITextCompletionChunk",
     "OpenAITextCompletionResponse": "OpenAITextCompletionResponse",
+    "OpenAITranscriptionStreamEvent": "OpenAITranscriptionStreamEvent",
     "Ps": "Ps",
     "PsResponse": "PsResponse",
     "ShowResponse": "ShowResponse",
+    "StatusEvent": "StatusEvent",
     "StatusResponse": "StatusResponse",
     "SystemOneChoiceAnswer": "SystemOneChoiceAnswer",
     "SystemOneChoiceQuestion": "SystemOneChoiceQuestion",

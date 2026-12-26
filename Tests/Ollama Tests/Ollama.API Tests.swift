@@ -12,6 +12,7 @@ import Testing
 #if HTTPClient
     import HTTP_Client
     import HTTP_Client_Interface
+    import Synchronization
 #endif
 
 @Suite
@@ -36,14 +37,6 @@ extension `Ollama.API Tests` {
         #expect(try Ollama.API.Laws.reads(call))
     }
 
-    static func check(_ call: Ollama.Streams.Call, path: String, body expected: String) throws {
-        let printed = try Ollama.Streams.router.request(for: call)
-        #expect(printed.method == .post)
-        #expect(printed.target.reference == path)
-        #expect(try canonical(value(content(printed))) == canonical(value(expected)))
-        #expect(try Ollama.Streams.router.call(for: printed) == call)
-    }
-
     static func streamed(_ json: String, _ stream: Bool = true) throws -> String {
         var object = try #require(try value(json).object).map { (key: $0.key, value: $0.value) }
         object.removeAll { $0.key == "stream" }
@@ -59,39 +52,20 @@ extension `Ollama.API Tests` {
     @Test
     func `chat and generate, whole, are POST with the documentation's requests`() throws {
         for text in [Reference.chatWhole, Reference.history, Reference.structured, Reference.toolResult] {
-            try Self.check(.api(.chat(.create(decode(text)))), method: .post, path: "/api/chat", body: text)
+            try Self.check(.api(.chat(.create(decode(text)))), method: .post, path: "/api/chat", body: Self.streamed(text, false))
         }
         try Self.check(
             .api(.generate(.create(decode(Reference.thinking)))),
             method: .post,
             path: "/api/generate",
-            body: Reference.thinking
+            body: Self.streamed(Reference.thinking, false)
         )
     }
 
     @Test
-    func `a streamed call sends stream true, whatever the request says`() throws {
-        for text in [Reference.chatStreaming, Reference.toolStreaming] {
-            let request: Ollama.API.Api.Chat.Request.Create = try decode(Self.streamed(text))
-            try Self.check(.chat(request), path: "/api/chat", body: Self.streamed(text))
-        }
-        var request: Ollama.API.Api.Generate.Request.Create = try decode(Self.streamed(Reference.generate, false))
-        let printed = try Ollama.Streams.router.request(for: .generate(request))
-        #expect(try canonical(value(content(printed))) == canonical(value(Self.streamed(Reference.generate))))
-        request.stream = true
-        try Self.check(.generate(request), path: "/api/generate", body: Self.streamed(Reference.generate))
-        try Self.check(
-            .pull(try decode(Self.streamed(Reference.pull))),
-            path: "/api/pull",
-            body: Self.streamed(Reference.pull)
-        )
-    }
-
-    @Test
-    func `the server streams unless told not to, so these requests must say`() throws {
-        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Chat.Request.Create = try decode(Reference.chatStreaming) }
-        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Generate.Request.Create = try decode(Reference.generate) }
-        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Pull.Request.Create = try decode(Reference.pull) }
+    func `the whole call sends stream false, whatever the server does unless told`() throws {
+        let printed = try Ollama.API.router.request(for: .api(.generate(.create(decode(Reference.generate)))))
+        #expect(try canonical(value(content(printed))) == canonical(value(Self.streamed(Reference.generate, false))))
     }
 
     @Test
@@ -122,13 +96,13 @@ extension `Ollama.API Tests` {
     @Test
     func `the documentation's answers are read, written and read again alike`() throws {
         try Self.back(Ollama.ChatResponse.self, Reference.chatAnswer)
-        for line in Reference.chatStreamed + Reference.toolStreamed { try Self.back(Ollama.ChatResponse.self, line) }
+        for line in Reference.chatStreamed + Reference.toolStreamed { try Self.back(Ollama.ChatStreamEvent.self, line) }
         try Self.back(Ollama.GenerateResponse.self, Reference.generateAnswer)
-        for line in Reference.generateStreamed { try Self.back(Ollama.GenerateResponse.self, line) }
+        for line in Reference.generateStreamed { try Self.back(Ollama.GenerateStreamEvent.self, line) }
         try Self.back(Ollama.EmbedResponse.self, Reference.embedAnswer)
         try Self.back(Ollama.ListResponse.self, Reference.list)
         try Self.back(Ollama.ShowResponse.self, Reference.information)
-        for line in Reference.pullStreamed { try Self.back(Ollama.Status.Event.self, line) }
+        for line in Reference.pullStreamed { try Self.back(Ollama.StatusEvent.self, line) }
     }
 
     @Test
@@ -164,17 +138,6 @@ extension `Ollama.API Tests` {
         #expect(options.additional["repeat_penalty"] == 1.2)
         #expect(try decode(encoded(options)) == options)
     }
-
-    @Test
-    func `an error is read in both of the documentation's forms`() async throws {
-        for (body, message) in [
-            (#"{"error":"the model failed to generate a response"}"#, "the model failed to generate a response"),
-            (#"{"error":{"message":"cloud disabled","type":"permission_error"}}"#, "cloud disabled"),
-        ] {
-            var chunks = Ollama.Chunks<Ollama.GenerateResponse>(pieces([[Byte](utf8: body + "\n")])).makeAsyncIterator()
-            await #expect(throws: Ollama.Failure.failed(.init(message: message))) { _ = try await chunks.next() }
-        }
-    }
 }
 
 #if HTTPClient
@@ -185,33 +148,64 @@ extension `Ollama.API Tests` {
                 generate: try decode(Reference.generateAnswer),
                 embed: try decode(Reference.embedAnswer),
                 models: try decode(Reference.list),
-                information: try decode(Reference.information)
+                information: try decode(Reference.information),
+                chatEvents: try Reference.toolStreamed.map(decode),
+                generateEvents: try Reference.generateStreamed.map(decode),
+                statuses: try Reference.pullStreamed.map(decode)
             )
-            let streams = Ollama.Streams.answering(
-                chat: try Reference.toolStreamed.map(decode),
-                generate: try Reference.generateStreamed.map(decode),
-                status: try Reference.pullStreamed.map(decode)
-            )
-            return HTTP.Client.answered(by: Ollama.API.served(api, streaming: streams))
+            return HTTP.Client.answered(by: Ollama.API.served(api))
         }
 
         @Test
         func `the calls of a fake are served over HTTP and read back`() async throws {
-            let network = try Self.network()
-            let ollama = Ollama.API(over: network)
-            let streams = Ollama.Streams(over: network)
+            let ollama = Ollama.API(over: try Self.network())
             let chat: Ollama.API.Api.Chat.Request.Create = try decode(Reference.chatWhole)
             let generate: Ollama.API.Api.Generate.Request.Create = try decode(Reference.thinking)
 
             #expect(try await ollama.api.chat.create(chat) == decode(Reference.chatAnswer))
-            #expect(try await collect(streams.chat(chat)).count == 2)
+            #expect(try await collect(ollama.api.chat.createStream(chat)).count == 2)
             #expect(try await ollama.api.generate.create(generate) == decode(Reference.generateAnswer))
-            #expect(try await collect(streams.generate(generate)).map(\.response) == [" Yes", ".", ""])
+            #expect(try await collect(ollama.api.generate.createStream(generate)).map(\.response) == [" Yes", ".", ""])
             #expect(try await ollama.api.tags.get() == decode(Reference.list))
             #expect(try await ollama.api.show.create(.init(model: "llava")) == decode(Reference.information))
-            let pulled = try await collect(streams.pull(.init(model: "llama3.2", stream: true)))
+            let pulled = try await collect(ollama.api.pull.createStream(.init(model: "llama3.2")))
             #expect(pulled.map(\.status).last == "success")
             try await ollama.api.delete.delete(.init(model: "llama3:13b"))
+        }
+
+        @Test
+        func `a streamed call sends stream true`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
+            let asked = Mutex<[HTTP.Router.Request]>([])
+            let fake = Ollama.API.served(.answering(chatEvents: try Reference.toolStreamed.map(decode)))
+            let network = HTTP.Client.answered { request in
+                asked.withLock { $0.append(request) }
+                return await fake(request)
+            }
+            _ = try await collect(Ollama.API(over: network).api.chat.createStream(try decode(Reference.chatWhole)))
+            let sent = try #require(asked.withLock { $0.last })
+            #expect(try canonical(value(content(sent))) == canonical(value(Self.streamed(Reference.chatWhole, true))))
+        }
+
+        @Test
+        func `an error in a stream is read in both of the documentation's forms`() async throws {
+            for (body, message) in [
+                (#"{"error":"the model failed to generate a response"}"#, "the model failed to generate a response"),
+                (#"{"error":{"message":"cloud disabled","type":"permission_error"}}"#, "cloud disabled"),
+            ] {
+                let network = client([[Byte](utf8: body + "\n")])
+                let parts = try await Ollama.API(over: network).api.generate.createStream(.init(model: "gemma4"))
+
+                await #expect(throws: Ollama.Failure.failed(.init(message: message))) { _ = try await collect(parts) }
+            }
+        }
+
+        @Test
+        func `a stream that stops before it is done is truncated`() async throws {
+            let network = client([body(Array(Reference.pullStreamed.dropLast()))])
+            let parts = try await Ollama.API(over: network).api.pull.createStream(.init(model: "llama3.2"))
+
+            await #expect(throws: Ollama.Failure.truncated) { _ = try await collect(parts) }
         }
 
         @Test
@@ -226,12 +220,11 @@ extension `Ollama.API Tests` {
         }
 
         @Test
-        func `a streamed call to a model that is not there throws Ollama's words when read`() async throws {
+        func `a streamed call to a model that is not there throws Ollama's words`() async throws {
             let network = client(status: .notFound, [[Byte](utf8: #"{"error":"model 'nowhere' not found"}"#)])
-            let chunks = try await Ollama.Streams(over: network).chat(.init(model: "nowhere", messages: [], stream: true))
 
             await #expect(throws: Ollama.Failure.refused(.init(message: "model 'nowhere' not found"), .notFound)) {
-                _ = try await collect(chunks)
+                _ = try await Ollama.API(over: network).api.chat.createStream(.init(model: "nowhere", messages: []))
             }
         }
 
@@ -241,7 +234,7 @@ extension `Ollama.API Tests` {
 
             await #expect(throws: Ollama.Failure.unreachable) { _ = try await Ollama.API(over: network).api.tags.get() }
             await #expect(throws: Ollama.Failure.unreachable) {
-                _ = try await Ollama.Streams(over: network).generate(.init(model: "gemma4", stream: true))
+                _ = try await Ollama.API(over: network).api.generate.createStream(.init(model: "gemma4"))
             }
         }
     }

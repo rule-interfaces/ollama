@@ -53,9 +53,10 @@ func pieces(_ chunks: [[Byte]]) -> AsyncStream<[Byte]> {
     }
 }
 
-func collect<Element>(_ chunks: Ollama.Chunks<Element>) async throws(Ollama.Failure) -> [Element] {
-    var elements: [Element] = []
-    for try await element in chunks { elements.append(element) }
+func collect<Parts: AsyncSequence>(_ parts: Parts) async throws(Parts.Failure) -> [Parts.Element] {
+    var elements: [Parts.Element] = []
+    var iterator = parts.makeAsyncIterator()
+    while let element = try await iterator.next(isolation: #isolation) { elements.append(element) }
     return elements
 }
 

@@ -1,45 +1,62 @@
 public import HTTP
+import HTTP_Router
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
+public import HTTP_Router_Reply
+public import HTTP_Router_Stream
 import IETF_RFC_9110
 public import Interface
 public import JSON
 public import JSON_Macros
+public import Ollama_Types
 
-extension Ollama.API.Api {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+extension OllamaContracts.API.Api {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Push: Push.Interface, Sendable {
         public protocol Interface {
-            func create(_ request: Ollama.API.Api.Push.Request.Create) async throws(Ollama.Failure) -> Ollama.StatusResponse
+            func createStream(_ request: OllamaContracts.API.Api.Push.Request.Create) async throws(Ollama.Failure) -> HTTP.Stream<Ollama.StatusEvent, Ollama.Failure>
+            func create(_ request: OllamaContracts.API.Api.Push.Request.Create) async throws(Ollama.Failure) -> Ollama.StatusResponse
         }
     }
 }
 
-extension Ollama.API.Api.Push: HTTP.Interface {}
+extension OllamaContracts.API.Api.Push: HTTP.Interface {}
 
-extension Ollama.API.Api.Push.Create: HTTP.Operation {
+extension OllamaContracts.API.Api.Push.Create: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
         "api/push"
-        HTTP.Body.json(Ollama.API.Api.Push.Request.Create.self)
+        HTTP.Body.json(OllamaContracts.API.Api.Push.Request.Create.self, marking: "stream", as: false)
     }
 }
 
-extension Ollama.API.Api.Push {
+extension OllamaContracts.API.Api.Push.CreateStream: HTTP.Streaming {
+    public typealias Part = Ollama.StatusEvent
+
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "api/push"
+        HTTP.Header.Exact<HTTP.Router.Request>(.accept, .init(unchecked: "application/x-ndjson"))
+        HTTP.Body.json(OllamaContracts.API.Api.Push.Request.Create.self, marking: "stream", as: true)
+    }
+
+    public static var stream: HTTP.Reply.Stream { .init(.lines, end: .part("status", ["success"])) }
+}
+
+extension OllamaContracts.API.Api.Push {
     public enum Request {}
 }
 
-extension Ollama.API.Api.Push.Request {
+extension OllamaContracts.API.Api.Push.Request {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Create: Hashable, Sendable, JSON.Coded {
         public var model: String
-        public var stream: Bool
         public var insecure: Bool?
 
-        public init(model: String, stream: Bool, insecure: Bool? = nil) {
+        public init(model: String, insecure: Bool? = nil) {
             self.model = model
-            self.stream = stream
             self.insecure = insecure
         }
     }

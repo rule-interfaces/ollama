@@ -4,9 +4,10 @@ public import HTTP_Router_JSON
 import IETF_RFC_9110
 public import Interface
 import JSON
+public import Ollama_Types
 
-extension Ollama.API.V1 {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+extension OllamaContracts.API.V1 {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Models: Models.Interface, Sendable {
         public protocol Interface {
             func list() async throws(Ollama.Failure) -> Ollama.OpenAIModelList
@@ -15,9 +16,9 @@ extension Ollama.API.V1 {
     }
 }
 
-extension Ollama.API.V1.Models: HTTP.Interface {}
+extension OllamaContracts.API.V1.Models: HTTP.Interface {}
 
-extension Ollama.API.V1.Models.List: HTTP.Operation {
+extension OllamaContracts.API.V1.Models.List: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get
@@ -25,7 +26,7 @@ extension Ollama.API.V1.Models.List: HTTP.Operation {
     }
 }
 
-extension Ollama.API.V1.Models.Get: HTTP.Operation {
+extension OllamaContracts.API.V1.Models.Get: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get

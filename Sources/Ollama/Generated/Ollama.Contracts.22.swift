@@ -5,32 +5,33 @@ import IETF_RFC_9110
 public import Interface
 public import JSON
 public import JSON_Macros
+public import Ollama_Types
 
-extension Ollama.API.Api {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+extension OllamaContracts.API.Api {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Copy: Copy.Interface, Sendable {
         public protocol Interface {
-            func create(_ request: Ollama.API.Api.Copy.Request.Create) async throws(Ollama.Failure) -> Ollama.StatusResponse
+            func create(_ request: OllamaContracts.API.Api.Copy.Request.Create) async throws(Ollama.Failure) -> Ollama.StatusResponse
         }
     }
 }
 
-extension Ollama.API.Api.Copy: HTTP.Interface {}
+extension OllamaContracts.API.Api.Copy: HTTP.Interface {}
 
-extension Ollama.API.Api.Copy.Create: HTTP.Operation {
+extension OllamaContracts.API.Api.Copy.Create: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
         "api/copy"
-        HTTP.Body.json(Ollama.API.Api.Copy.Request.Create.self)
+        HTTP.Body.json(OllamaContracts.API.Api.Copy.Request.Create.self)
     }
 }
 
-extension Ollama.API.Api.Copy {
+extension OllamaContracts.API.Api.Copy {
     public enum Request {}
 }
 
-extension Ollama.API.Api.Copy.Request {
+extension OllamaContracts.API.Api.Copy.Request {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Create: Hashable, Sendable, JSON.Coded {
         public var source: String

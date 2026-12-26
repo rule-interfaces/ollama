@@ -1,6 +1,5 @@
 {
   "namespace": "Ollama",
-  "oneModule": true,
   "corrections": {
     "components": {
       "schemas": {
@@ -28,37 +27,342 @@
             }
           }
         },
-        "GenerateRequest": {
+        "OpenAIChatCompletionChunk": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "created": {
+              "type": "integer"
+            },
+            "model": {
+              "type": "string"
+            },
+            "system_fingerprint": {
+              "type": "string"
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "index": {
+                    "type": "integer"
+                  },
+                  "delta": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "reasoning": {
+                        "type": "string"
+                      },
+                      "tool_calls": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/OpenAIChatToolCall"
+                        }
+                      }
+                    }
+                  },
+                  "finish_reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "logprobs": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "index",
+                  "delta"
+                ]
+              }
+            },
+            "usage": {
+              "$ref": "#/components/schemas/OpenAIGenerationUsage"
+            }
+          },
           "required": [
+            "id",
+            "object",
+            "created",
             "model",
-            "stream"
-          ]
+            "choices"
+          ],
+          "description": "From ollama/ollama at 74d2531df97827c4dad9e3fd1d4954eadd41d9c4, openai/openai.go: ChatCompletionChunk, ChunkChoice and Delta."
         },
-        "ChatRequest": {
+        "OpenAITextCompletionChunk": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "created": {
+              "type": "integer"
+            },
+            "model": {
+              "type": "string"
+            },
+            "system_fingerprint": {
+              "type": "string"
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "index": {
+                    "type": "integer"
+                  },
+                  "finish_reason": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "logprobs": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "text",
+                  "index"
+                ]
+              }
+            },
+            "usage": {
+              "$ref": "#/components/schemas/OpenAIGenerationUsage"
+            }
+          },
           "required": [
+            "id",
+            "object",
+            "created",
             "model",
-            "messages",
-            "stream"
-          ]
+            "choices"
+          ],
+          "description": "From ollama/ollama at 74d2531df97827c4dad9e3fd1d4954eadd41d9c4, openai/openai.go: CompletionChunk and CompleteChunkChoice."
         },
-        "CreateRequest": {
+        "OpenAIResponsesStreamEvent": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "sequence_number": {
+              "type": "integer"
+            },
+            "response": {
+              "$ref": "#/components/schemas/OpenAIResponsesResponse"
+            },
+            "output_index": {
+              "type": "integer"
+            },
+            "item_id": {
+              "type": "string"
+            },
+            "content_index": {
+              "type": "integer"
+            },
+            "summary_index": {
+              "type": "integer"
+            },
+            "delta": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "string"
+            },
+            "item": {
+              "type": "object"
+            },
+            "part": {
+              "type": "object"
+            }
+          },
           "required": [
-            "model",
-            "stream"
-          ]
+            "type",
+            "sequence_number"
+          ],
+          "description": "From ollama/ollama at 74d2531df97827c4dad9e3fd1d4954eadd41d9c4, openai/responses.go: newEvent writes type and sequence_number into each event's data; the other members depend on the type."
         },
-        "PullRequest": {
+        "OpenAITranscriptionStreamEvent": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "delta": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
           "required": [
-            "model",
-            "stream"
-          ]
+            "type"
+          ],
+          "description": "From ollama/ollama at 74d2531df97827c4dad9e3fd1d4954eadd41d9c4, server/transcription.go: transcript.text.delta with delta, transcript.text.done with text."
         },
-        "PushRequest": {
+        "AnthropicMessagesStreamEvent": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "index": {
+              "type": "integer"
+            },
+            "message": {
+              "$ref": "#/components/schemas/AnthropicMessagesResponse"
+            },
+            "content_block": {
+              "type": "object"
+            },
+            "delta": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "partial_json": {
+                  "type": "string"
+                },
+                "thinking": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string"
+                },
+                "stop_reason": {
+                  "type": "string"
+                },
+                "stop_sequence": {
+                  "type": "string"
+                }
+              }
+            },
+            "usage": {
+              "type": "object",
+              "properties": {
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "cache_read_input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                }
+              }
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "required": [
-            "model",
-            "stream"
-          ]
+            "type"
+          ],
+          "description": "From ollama/ollama at 74d2531df97827c4dad9e3fd1d4954eadd41d9c4, anthropic/anthropic.go: MessageStartEvent, ContentBlockStartEvent, ContentBlockDeltaEvent, ContentBlockStopEvent, MessageDeltaEvent, MessageStopEvent, PingEvent and StreamErrorEvent."
         }
+      }
+    }
+  },
+  "streams": {
+    "POST /api/chat": {
+      "end": {
+        "done": true
+      }
+    },
+    "POST /api/generate": {
+      "end": {
+        "done": true
+      }
+    },
+    "POST /api/create": {
+      "end": {
+        "status": "success"
+      }
+    },
+    "POST /api/pull": {
+      "end": {
+        "status": "success"
+      }
+    },
+    "POST /api/push": {
+      "end": {
+        "status": "success"
+      }
+    },
+    "POST /v1/chat/completions": {
+      "kind": "events",
+      "part": "OpenAIChatCompletionChunk",
+      "end": "[DONE]",
+      "switch": "stream"
+    },
+    "POST /v1/completions": {
+      "kind": "events",
+      "part": "OpenAITextCompletionChunk",
+      "end": "[DONE]",
+      "switch": "stream"
+    },
+    "POST /v1/responses": {
+      "kind": "events",
+      "part": "OpenAIResponsesStreamEvent",
+      "end": {
+        "type": [
+          "response.completed",
+          "response.failed",
+          "response.incomplete"
+        ]
+      }
+    },
+    "POST /v1/audio/transcriptions": {
+      "kind": "events",
+      "part": "OpenAITranscriptionStreamEvent",
+      "end": {
+        "type": "transcript.text.done"
+      }
+    },
+    "POST /v1/audio/translations": {
+      "kind": "events",
+      "part": "OpenAITranscriptionStreamEvent",
+      "end": {
+        "type": "transcript.text.done"
+      }
+    },
+    "POST /v1/messages": {
+      "kind": "events",
+      "part": "AnthropicMessagesStreamEvent",
+      "end": {
+        "type": "message_stop"
       }
     }
   }
