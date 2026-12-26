@@ -15,12 +15,12 @@ extension Ollama.Streams.Create: HTTP.Streamed {
 
     public static func output<Chunks: AsyncSequence & Sendable>(
         reading response: HTTP.Message.Response<Chunks>
-    ) throws(Ollama.Failure) -> Ollama.Chunks<Ollama.StatusEvent> where Chunks.Element == [Byte] {
+    ) throws(Ollama.Failure) -> Ollama.Chunks<Ollama.Status.Event> where Chunks.Element == [Byte] {
         try Ollama.Chunks(reading: response)
     }
 
     public static func response(
-        writing output: consuming Ollama.Chunks<Ollama.StatusEvent>
+        writing output: consuming Ollama.Chunks<Ollama.Status.Event>
     ) async throws(HTTP.Router.Error) -> HTTP.Router.Response {
         try await output.response()
     }

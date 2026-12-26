@@ -20,7 +20,7 @@ extension Ollama.GenerateResponse: Ollama.Chunk {
     public var ends: Bool { done == true }
 }
 
-extension Ollama.StatusEvent: Ollama.Chunk {
+extension Ollama.Status.Event: Ollama.Chunk {
     public var isAnswer: Bool { status != nil }
 
     public var ends: Bool { status == "success" }

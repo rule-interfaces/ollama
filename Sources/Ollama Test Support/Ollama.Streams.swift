@@ -4,7 +4,7 @@ extension Ollama.Streams {
     public static func answering(
         chat: [Ollama.ChatResponse] = [],
         generate: [Ollama.GenerateResponse] = [],
-        status: [Ollama.StatusEvent] = [.init(status: "success")]
+        status: [Ollama.Status.Event] = [.init(status: "success")]
     ) -> Self {
         Self(
             chat: { _ throws(Ollama.Failure) in Ollama.Chunks(chat) },

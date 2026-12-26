@@ -16,15 +16,15 @@ extension Ollama {
 
             func create(
                 _ request: Ollama.API.Api.Create.Request.Create
-            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.StatusEvent>
+            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.Status.Event>
 
             func pull(
                 _ request: Ollama.API.Api.Pull.Request.Create
-            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.StatusEvent>
+            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.Status.Event>
 
             func push(
                 _ request: Ollama.API.Api.Push.Request.Create
-            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.StatusEvent>
+            ) async throws(Ollama.Failure) -> Ollama.Chunks<Ollama.Status.Event>
         }
     }
 }

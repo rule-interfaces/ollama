@@ -61,9 +61,9 @@ extension `Ollama.Chunks Tests` {
 
     @Test
     func `a pull ends at success and is truncated before it`() async throws {
-        let all = Ollama.Chunks<Ollama.StatusEvent>(pieces([body(Reference.pullStreamed)]))
+        let all = Ollama.Chunks<Ollama.Status.Event>(pieces([body(Reference.pullStreamed)]))
         #expect(try await collect(all).count == 6)
-        let short = Ollama.Chunks<Ollama.StatusEvent>(pieces([body(Array(Reference.pullStreamed.dropLast()))]))
+        let short = Ollama.Chunks<Ollama.Status.Event>(pieces([body(Array(Reference.pullStreamed.dropLast()))]))
         await #expect(throws: Ollama.Failure.truncated) { _ = try await collect(short) }
     }
 }

@@ -1,9 +1,9 @@
 public import JSON
 public import JSON_Macros
 
-extension Ollama {
+extension Ollama.Status {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct StatusEvent: Hashable, Sendable, JSON.Coded {
+    public struct Event: Hashable, Sendable, JSON.Coded {
         public var status: String?
 
         public var digest: String?

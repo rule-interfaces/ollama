@@ -131,7 +131,7 @@ extension `Ollama.API Tests` {
         try Self.back(Ollama.EmbedResponse.self, Reference.embedAnswer)
         try Self.back(Ollama.ListResponse.self, Reference.list)
         try Self.back(Ollama.ShowResponse.self, Reference.information)
-        for line in Reference.pullStreamed { try Self.back(Ollama.StatusEvent.self, line) }
+        for line in Reference.pullStreamed { try Self.back(Ollama.Status.Event.self, line) }
     }
 
     @Test
