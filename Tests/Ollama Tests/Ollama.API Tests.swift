@@ -92,9 +92,9 @@ extension `Ollama.API Tests` {
 
     @Test
     func `the server streams unless told not to, so these requests must say`() throws {
-        #expect(throws: (any Error).self) { let _: Chat = try decode(Reference.chatStreaming) }
-        #expect(throws: (any Error).self) { let _: Generate = try decode(Reference.generate) }
-        #expect(throws: (any Error).self) { let _: Ollama.API.Api.Pull.Request.Create = try decode(Reference.pull) }
+        #expect(throws: (any Swift.Error).self) { let _: Chat = try decode(Reference.chatStreaming) }
+        #expect(throws: (any Swift.Error).self) { let _: Generate = try decode(Reference.generate) }
+        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Pull.Request.Create = try decode(Reference.pull) }
     }
 
     @Test
