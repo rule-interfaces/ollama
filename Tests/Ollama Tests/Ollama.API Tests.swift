@@ -18,9 +18,6 @@ import Testing
 struct `Ollama.API Tests` {}
 
 extension `Ollama.API Tests` {
-    typealias Chat = Ollama.API.Api.Chat.Request.Create
-    typealias Generate = Ollama.API.Api.Generate.Request.Create
-
     static func check(
         _ call: Ollama.API.Call,
         method: HTTP.Method,
@@ -75,10 +72,10 @@ extension `Ollama.API Tests` {
     @Test
     func `a streamed call sends stream true, whatever the request says`() throws {
         for text in [Reference.chatStreaming, Reference.toolStreaming] {
-            let request: Chat = try decode(Self.streamed(text))
+            let request: Ollama.API.Api.Chat.Request.Create = try decode(Self.streamed(text))
             try Self.check(.chat(request), path: "/api/chat", body: Self.streamed(text))
         }
-        var request: Generate = try decode(Self.streamed(Reference.generate, false))
+        var request: Ollama.API.Api.Generate.Request.Create = try decode(Self.streamed(Reference.generate, false))
         let printed = try Ollama.Streams.router.request(for: .generate(request))
         #expect(try canonical(value(content(printed))) == canonical(value(Self.streamed(Reference.generate))))
         request.stream = true
@@ -92,8 +89,8 @@ extension `Ollama.API Tests` {
 
     @Test
     func `the server streams unless told not to, so these requests must say`() throws {
-        #expect(throws: (any Swift.Error).self) { let _: Chat = try decode(Reference.chatStreaming) }
-        #expect(throws: (any Swift.Error).self) { let _: Generate = try decode(Reference.generate) }
+        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Chat.Request.Create = try decode(Reference.chatStreaming) }
+        #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Generate.Request.Create = try decode(Reference.generate) }
         #expect(throws: (any Swift.Error).self) { let _: Ollama.API.Api.Pull.Request.Create = try decode(Reference.pull) }
     }
 
@@ -151,7 +148,7 @@ extension `Ollama.API Tests` {
 
     @Test
     func `fields that the description leaves out are kept`() throws {
-        let history: Chat = try decode(Reference.toolResult)
+        let history: Ollama.API.Api.Chat.Request.Create = try decode(Reference.toolResult)
         #expect(history.messages.first?.thinking == "I need the weather.")
         #expect(history.messages.first?.toolCalls?.first?.id == "call_1")
         #expect(history.messages.last?.toolName == "get_weather")
@@ -203,8 +200,8 @@ extension `Ollama.API Tests` {
             let network = try Self.network()
             let ollama = Ollama.API(over: network)
             let streams = Ollama.Streams(over: network)
-            let chat: Chat = try decode(Reference.chatWhole)
-            let generate: Generate = try decode(Reference.thinking)
+            let chat: Ollama.API.Api.Chat.Request.Create = try decode(Reference.chatWhole)
+            let generate: Ollama.API.Api.Generate.Request.Create = try decode(Reference.thinking)
 
             #expect(try await ollama.api.chat.create(chat) == decode(Reference.chatAnswer))
             #expect(try await collect(streams.chat(chat)).count == 2)
@@ -221,7 +218,7 @@ extension `Ollama.API Tests` {
         func `a model that is not there is refused with Ollama's words`() async throws {
             let failure = Ollama.Failure.refused(.init(message: "model 'nowhere' not found"), .notFound)
             let ollama = Ollama.API(over: HTTP.Client.answered(by: Ollama.API.served(.failing(failure))))
-            let chat: Chat = try decode(Reference.chatWhole)
+            let chat: Ollama.API.Api.Chat.Request.Create = try decode(Reference.chatWhole)
 
             await #expect(throws: failure) { _ = try await ollama.api.chat.create(chat) }
             await #expect(throws: failure) { _ = try await ollama.api.show.create(.init(model: "nowhere")) }
